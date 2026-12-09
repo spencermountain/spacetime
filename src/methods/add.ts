@@ -24,7 +24,6 @@ const keep: Record<string, UnitKey[]> = {
   decade: order,
   century: order
 }
-keep.week = keep.hour
 keep.season = keep.date
 keep.quarter = keep.date
 
@@ -34,7 +33,6 @@ const dstAwareUnits: Record<string, boolean> = {
   quarter: true,
   season: true,
   month: true,
-  week: true,
   date: true
 }
 
@@ -75,6 +73,10 @@ const add = function (this: Spacetime, num: number, unit: TimeUnit) {
       return fractional
     }
   }
+  // a week is 7 days - walk it like days, so a skipped midnight can't move the date or time
+  if (unit === 'week') {
+    return s.add(num * 7, 'day')
+  }
   if (!Object.prototype.hasOwnProperty.call(ms, unit) && !Object.prototype.hasOwnProperty.call(keep, unit) && unit !== 'weekend') {
     if (s.silent === false) {
       console.warn(`Warn: unsupported arithmetic unit "${inputUnit}"`) // eslint-disable-line no-console
@@ -84,7 +86,7 @@ const add = function (this: Spacetime, num: number, unit: TimeUnit) {
   //move forward by the estimated milliseconds (rough)
   if (ms[unit]) {
     s.epoch += ms[unit] * num
-  } else if (unit === 'week' || unit === 'weekend') {
+  } else if (unit === 'weekend') {
     s.epoch += ms.day * (num * 7)
   } else if (unit === 'quarter' || unit === 'season') {
     s.epoch += ms.month * (num * 3)
@@ -112,13 +114,6 @@ const add = function (this: Spacetime, num: number, unit: TimeUnit) {
     want.month = old.month() + num
     //month is the one unit we 'model' directly
     want = months(want, old)
-  }
-  //support coercing a week, too
-  if (unit === 'week') {
-    const sum = old.date() + (num * 7)
-    if (sum <= 28 && sum > 1) {
-      want.date = sum
-    }
   }
   if (unit === 'weekend' && s.day() !== 6) {
     s = s.day(6, true) //ensure it's saturday
