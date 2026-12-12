@@ -254,23 +254,20 @@ const week = function (s: Spacetime, n: number | string, goFwd?: boolean): Space
 }
 
 const dayOfYear = function (s: Spacetime, n: number | string, goFwd?: boolean): number {
-  n = validate(n)
-  const old = s.clone()
-  n -= 1 //days are 1-based
-  if (n <= 0) {
-    n = 0
-  } else if (n >= 365) {
-    if (isLeapYear(s.year())) {
-      n = 365
-    } else {
-      n = 364
-    }
+  const ordinal = validate(n)
+  const yearStart = s.startOf('year')
+  const atOrdinal = (start: Spacetime) => {
+    const offset = Math.min(Math.max(ordinal - 1, 0), isLeapYear(start.year()) ? 365 : 364)
+    return confirm(start.add(offset, 'day'), s, 'hour')
   }
-  s = s.startOf('year')
-  s = s.add(n, 'day')
-  confirm(s, old, 'hour')
-  s = fwdBkwd(s, old, goFwd, 'year') // specify direction
-  return s.epoch
+  const current = atOrdinal(yearStart)
+  if (goFwd === true && current.isBefore(s)) {
+    return atOrdinal(yearStart.add(1, 'year')).epoch
+  }
+  if (goFwd === false && current.isAfter(s)) {
+    return atOrdinal(yearStart.minus(1, 'year')).epoch
+  }
+  return current.epoch
 }
 
 export {
