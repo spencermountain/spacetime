@@ -77,7 +77,11 @@ const add = function (this: Spacetime, num: number, unit: TimeUnit) {
   if (unit === 'week') {
     return s.add(num * 7, 'day')
   }
-  if (!Object.prototype.hasOwnProperty.call(ms, unit) && !Object.prototype.hasOwnProperty.call(keep, unit) && unit !== 'weekend') {
+  if (
+    !Object.prototype.hasOwnProperty.call(ms, unit) &&
+    !Object.prototype.hasOwnProperty.call(keep, unit) &&
+    unit !== 'weekend'
+  ) {
     if (s.silent === false) {
       console.warn(`Warn: unsupported arithmetic unit "${inputUnit}"`) // eslint-disable-line no-console
     }
@@ -135,12 +139,12 @@ const add = function (this: Spacetime, num: number, unit: TimeUnit) {
   }
   // ensure a quarter (or season) is 3 months over
   else if (unit === 'quarter' || unit === 'season') {
-    want.month = old.month() + (num * 3)
+    want.month = old.month() + num * 3
     want.year = old.year()
     // handle rollover
     if (want.month < 0) {
       const years = Math.floor(want.month / 12)
-      const remainder = want.month + (Math.abs(years) * 12)
+      const remainder = want.month + Math.abs(years) * 12
       want.month = remainder
       want.year += years
     } else if (want.month >= 12) {
@@ -166,9 +170,9 @@ const add = function (this: Spacetime, num: number, unit: TimeUnit) {
   }
   //these are easier
   else if (unit === 'decade') {
-    want.year = old.year() + (num * 10)
+    want.year = old.year() + num * 10
   } else if (unit === 'century') {
-    want.year = old.year() + (num * 100)
+    want.year = old.year() + num * 100
   }
   //keep current date, unless the month doesn't have it.
   if (keepDate[unit]) {
