@@ -15,7 +15,8 @@ const keep: Record<string, UnitKey[]> = {
   second: order.slice(0, 1),
   minute: order.slice(0, 2),
   quarterhour: order.slice(0, 2),
-  hour: order.slice(0, 3),
+  // hours are elapsed time - a half-hour dst shift (lord howe) moves the clock minutes
+  hour: order.slice(0, 2),
   date: order.slice(0, 4),
   month: order.slice(0, 4),
   quarter: order.slice(0, 4),
