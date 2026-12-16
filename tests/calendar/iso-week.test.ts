@@ -99,3 +99,46 @@ test('week format tokens', (t) => {
   t.equal(spacetime('2021-01-01', 'UTC').format('iso-week'), '53', 'jan 1 2021 is week 53')
   t.end()
 })
+
+test('week(week()) stays in its iso week', (t) => {
+  // early january days that belong to the previous iso year
+  const cases: [string, string][] = [
+    ['2021-01-01', '2020-12-28'], // fri, week 53
+    ['2021-01-03', '2020-12-28'], // sun, week 53
+    ['2022-01-01', '2021-12-27'], // sat, week 52
+    ['2023-01-01', '2022-12-26'], // sun, week 52
+    ['2016-01-02', '2015-12-28'], // sat, week 53
+    ['2010-01-03', '2009-12-28'], // sun, week 53
+    ['2020-12-31', '2020-12-28'], // thu, week 53
+    ['2024-12-31', '2024-12-31'] // tue, week 1 of 2025 - setter leaves it be
+  ]
+  cases.forEach(([date, monday]) => {
+    const s = spacetime(date, 'UTC')
+    const r = s.week(s.week())
+    t.equal(r.week(), s.week(), `${date} keeps week ${s.week()}`)
+    t.equal(r.format('iso-short'), monday, `${date} lands on ${monday}`)
+    const days = Math.round((s.epoch - r.epoch) / 864e5)
+    t.ok(days >= 0 && days <= 6, `${date} stays within the week`)
+  })
+  // every day of a few awkward years lands on the monday of its own week
+  const years = [2015, 2016, 2021, 2022, 2023, 2027, 2028]
+  years.forEach((year) => {
+    let s = spacetime(`${year}-01-01`, 'UTC')
+    let ok = true
+    while (s.year() === year) {
+      const r = s.week(s.week())
+      const days = Math.round((s.epoch - r.epoch) / 864e5)
+      if (r.week() !== s.week() || r.day() !== 1 || days < 0 || days > 6) {
+        ok = false
+        t.fail(`${s.format('iso-short')} → ${r.format('iso-short')}`)
+      }
+      s = s.add(1, 'day')
+    }
+    t.ok(ok, `${year} round-trips every day`)
+  })
+  // other weeks are still counted within the calendar year
+  t.equal(spacetime('2021-01-01', 'UTC').week(1).format('iso-short'), '2021-01-04', 'jan 1 2021 week(1) stays in 2021')
+  t.equal(spacetime('2021-01-01', 'UTC').week(10).format('iso-short'), '2021-03-08', 'jan 1 2021 week(10) stays in 2021')
+  t.equal(spacetime('2021-01-01', 'UTC').week(52).format('iso-short'), '2020-12-21', 'jan 1 2021 week(52) is the previous year')
+  t.end()
+})

@@ -3009,6 +3009,9 @@ const week = function(s, n, goFwd) {
       }
     }
   }
+  if (n >= 52 && s.month() === 0 && s.week() >= 52) {
+    s = s.year(s.year() - 1);
+  }
   s = s.month(0);
   s = s.date(1);
   s = s.day(1, false);

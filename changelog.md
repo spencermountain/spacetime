@@ -15,7 +15,7 @@ This project follows semVer, where:
 - **[fix]** - week-orientation issues #535 #538 #539
 - **[fix]** - DST-movement issues #533 #534 #536 #540
 - **[fix]** - temporal-api symmetry #537
-- **[new]** - `.isoWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW')',
+- **[change]** - ISO `.week()` and `.usWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW' | 'U')',
 
 ### 7.19.0 [Nov 2026]
 

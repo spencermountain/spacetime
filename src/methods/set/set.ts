@@ -238,6 +238,11 @@ const week = function (s: Spacetime, n: number | string, goFwd?: boolean): Space
       }
     }
   }
+  // jan 1st-3rd can belong to week 52/53 of the previous year
+  // so asking for that week should stay in it, not jump a year ahead
+  if (n >= 52 && s.month() === 0 && s.week() >= 52) {
+    s = s.year(s.year() - 1)
+  }
 
   // get the first week of the year
   s = s.month(0)
