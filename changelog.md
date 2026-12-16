@@ -12,10 +12,10 @@ This project follows semVer, where:
 
 ### 7.20.0 [Dec 2026]
 
-- **[new]** - `.isoWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW')',
 - **[fix]** - week-orientation issues #535 #538 #539
-- **[fix]** - DST-movement issues #533 #534 #536
+- **[fix]** - DST-movement issues #533 #534 #536 #540
 - **[fix]** - temporal-api symmetry #537
+- **[new]** - `.isoWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW')',
 
 ### 7.19.0 [Nov 2026]
 
