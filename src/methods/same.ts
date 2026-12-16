@@ -66,10 +66,17 @@ const isSame = function (this: Spacetime, b: SpacetimeInput, unit: TimeUnit, tzA
   //support 'seconds' aswell as 'second'
   const name = unit.replace(/ies$/, 'y').replace(/s$/, '')
 
-  // make them the same timezone for proper comparison
-  if (tzAware === true && a.tz !== other.tz) {
+  // Compare both dates using the caller's calendar boundaries.
+  const alignZone = tzAware === true && a.tz !== other.tz
+  const alignWeek = name === 'week' && a._weekStart !== other._weekStart
+  if (alignZone || alignWeek) {
     other = other.clone()
-    other.tz = a.tz
+    if (alignZone) {
+      other.tz = a.tz
+    }
+    if (alignWeek) {
+      other._weekStart = a._weekStart
+    }
   }
   if (Object.hasOwn(print, name)) {
     return print[name](a) === print[name](other)
