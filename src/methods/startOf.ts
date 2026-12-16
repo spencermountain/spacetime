@@ -2,6 +2,7 @@ import seasons from '../data/seasons.ts'
 import quarters from '../data/quarters.ts'
 import ms from '../data/milliseconds.ts'
 import quickOffset from '../timezone/quick.ts'
+import ceil from './ceil.ts'
 import walkTo from './set/walk.ts'
 import { normalize } from '../fns.ts'
 import type { Spacetime, TimeUnit } from '../types/index.ts'
@@ -201,7 +202,13 @@ const endOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
   if (Object.prototype.hasOwnProperty.call(units, unit)) {
     // go to beginning, go to next one, step back 1ms
     s = units[unit](s) // startof
-    s = s.add(1, unit)
+    if (unit === 'hour') {
+      // a half-hour dst change (lord howe) makes an hour last 30 or 90 minutes
+      // - ceil() finds where the next one begins
+      s = ceil(s.add(1, 'millisecond'), unit)
+    } else {
+      s = s.add(1, unit)
+    }
     if (unit === 'date') {
       // A skipped midnight may have moved the previous day's start to 1am.
       s = units.date(s)
@@ -222,7 +229,8 @@ const bounds = (a: Spacetime, unit: TimeUnit): [Spacetime, Spacetime] => {
     return [startOf(a, unit), endOf(a, unit)]
   }
   const start = units[name](a.clone())
-  let end = start.add(1, name as TimeUnit)
+  // (a half-hour dst change makes an hour last 30 or 90 minutes, as in endOf)
+  let end = name === 'hour' ? ceil(start.add(1, 'millisecond'), name) : start.add(1, name as TimeUnit)
   if (name === 'date') {
     // A skipped midnight may have moved the previous day's start to 1am.
     end = units.date(end)

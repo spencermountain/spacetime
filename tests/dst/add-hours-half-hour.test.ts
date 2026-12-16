@@ -11,7 +11,7 @@ test('add hours across a half-hour dst change', (t) => {
   t.equal(s.add(2, 'hours').iso(), '2027-04-04T02:30:00.000+10:30', 'past the fall-back')
   s = spacetime('2027-04-04T02:30:00.000+10:30').goto(tz)
   t.equal(s.subtract(2, 'hours').iso(), '2027-04-04T01:00:00.000+11:00', 'back over the fall-back')
-  t.equal(spacetime('2027-04-04T01:10:00.000+11:00').goto(tz).endOf('hour').iso(), '2027-04-04T01:59:59.999+11:00', 'end of the hour before the fall-back')
+  t.equal(spacetime('2027-04-04T01:10:00.000+11:00').goto(tz).endOf('hour').iso(), '2027-04-04T01:59:59.999+10:30', 'end of the hour before the fall-back')
   // dst starts 2027-10-03 at 2:00 (clocks jump to 2:30)
   s = spacetime('2027-10-03T01:40:00.000+10:30').goto(tz)
   t.equal(s.add(1, 'hour').iso(), '2027-10-03T03:10:00.000+11:00', 'over the jump')
