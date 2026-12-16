@@ -64,9 +64,9 @@ s.format('on {day-short} {date-pad}') // 'on Mon 03'
 | `hour-24-pad` | `17` |  | padded 24-hour clock |
 | `minute` | `1` |  |  |
 | `minute-pad` | `01` |  |  |
-| `second` | `""` |  | empty string when seconds are zero |
+| `second` | `0` |  |  |
 | `second-pad` | `00` |  |  |
-| `millisecond` | `""` |  | empty string when milliseconds are zero |
+| `millisecond` | `0` |  |  |
 | `millisecond-pad` | `000` |  |  |
 | `ampm` | `pm` |  |  |
 | `AMPM` | `PM` |  |  |
