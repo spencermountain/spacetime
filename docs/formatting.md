@@ -54,6 +54,8 @@ s.format('on {day-short} {date-pad}') // 'on Mon 03'
 | `year` | `2017` |  |  |
 | `year-short` | `'17` |  | includes a leading apostrophe |
 | `iso-year` | `2017` | `year-iso` |  |
+| `iso-week` | `14` |  | ISO-8601 week of the year |
+| `iso-week-pad` | `14` |  | padded ISO-8601 week of the year |
 | `time` | `5:01pm` | `time-12`, `time-h12` |  |
 | `time-24` | `17:01` | `time-h24` |  |
 | `hour` | `5` |  | 12-hour clock |
@@ -119,6 +121,8 @@ other Moment or Unicode tokens may not be supported. `""` means an empty string.
 | `MMMM` | `April` | `LLLL` | full month name |
 | `w` | `14` |  | week of the year |
 | `ww` | `14` |  | padded week of the year |
+| `W` | `14` |  | ISO-8601 week of the year |
+| `WW` | `14` |  | padded ISO-8601 week of the year |
 | `d` | `3` |  | day of the month |
 | `dd` | `03` |  | padded day of the month |
 | `D` | `93` |  | day of the year |

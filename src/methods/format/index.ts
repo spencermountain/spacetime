@@ -59,6 +59,8 @@ const format: Record<string, Formatter> = {
     year = Math.abs(year)
     return year + ' BC'
   },
+  'iso-week': (s) => s.isoWeek(),
+  'iso-week-pad': (s) => zeroPad(s.isoWeek()),
   'iso-year': (s) => {
     const year = s.year()
     if (year > 9999) {

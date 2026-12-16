@@ -79,6 +79,8 @@ export type Format =
   | 'iso-short'
   | 'iso-utc'
   | 'iso-full'
+  | 'iso-week'
+  | 'iso-week-pad'
   | 'sql'
   | 'nice'
   | 'nice-year'

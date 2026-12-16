@@ -292,6 +292,8 @@ export interface Spacetime {
   week(): number
   /** set the week-number of the year (1-53) */
   week(value: number | string, goForward?: boolean): Spacetime
+  /** get the ISO-8601 week-number of the year (1-53). Weeks start on Monday, and week 1 contains January 4th */
+  isoWeek(): number
 
   /** get the fiscal-quarter (1-4) */
   quarter(): number

@@ -1484,6 +1484,8 @@ const format = {
     year = Math.abs(year);
     return year + " BC";
   },
+  "iso-week": (s) => s.isoWeek(),
+  "iso-week-pad": (s) => zeroPad(s.isoWeek()),
   "iso-year": (s) => {
     const year = s.year();
     if (year > 9999) {
@@ -1677,8 +1679,9 @@ const mapping = {
   //week
   w: (s) => s.week(),
   ww: (s) => zeroPad(s.week()),
-  //week of month
-  // W: (s) => s.week(),
+  //iso week
+  W: (s) => s.isoWeek(),
+  WW: (s) => zeroPad(s.isoWeek()),
   //date of month
   d: (s) => s.date(),
   dd: (s) => zeroPad(s.date()),
@@ -3000,23 +3003,20 @@ const week = function(s, n, goFwd) {
   return s;
 };
 const dayOfYear = function(s, n, goFwd) {
-  n = validate(n);
-  const old = s.clone();
-  n -= 1;
-  if (n <= 0) {
-    n = 0;
-  } else if (n >= 365) {
-    if (isLeapYear(s.year())) {
-      n = 365;
-    } else {
-      n = 364;
-    }
+  const ordinal = validate(n);
+  const yearStart = s.startOf("year");
+  const atOrdinal = (start) => {
+    const offset = Math.min(Math.max(ordinal - 1, 0), isLeapYear(start.year()) ? 365 : 364);
+    return confirm(start.add(offset, "day"), s, "hour");
+  };
+  const current = atOrdinal(yearStart);
+  if (goFwd === true && current.isBefore(s)) {
+    return atOrdinal(yearStart.add(1, "year")).epoch;
   }
-  s = s.startOf("year");
-  s = s.add(n, "day");
-  confirm(s, old, "hour");
-  s = fwdBkwd(s, old, goFwd, "year");
-  return s.epoch;
+  if (goFwd === false && current.isAfter(s)) {
+    return atOrdinal(yearStart.minus(1, "year")).epoch;
+  }
+  return current.epoch;
 };
 
 let morning = "am";
@@ -3360,6 +3360,17 @@ const methods$4 = {
     }
     return 52;
   },
+  // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
+  isoWeek: function() {
+    const d = this.d;
+    const tmp = /* @__PURE__ */ new Date(0);
+    tmp.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    const weekday = tmp.getUTCDay() || 7;
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - weekday);
+    const jan1 = /* @__PURE__ */ new Date(0);
+    jan1.setUTCFullYear(tmp.getUTCFullYear(), 0, 1);
+    return Math.ceil(((tmp.getTime() - jan1.getTime()) / ms.day + 1) / 7);
+  },
   //either name or number
   month: function(input, goFwd) {
     if (input !== void 0) {
@@ -3606,7 +3617,8 @@ const keep = {
   second: order.slice(0, 1),
   minute: order.slice(0, 2),
   quarterhour: order.slice(0, 2),
-  hour: order.slice(0, 3),
+  // hours are elapsed time - a half-hour dst shift (lord howe) moves the clock minutes
+  hour: order.slice(0, 2),
   date: order.slice(0, 4),
   month: order.slice(0, 4),
   quarter: order.slice(0, 4),
@@ -3615,7 +3627,6 @@ const keep = {
   decade: order,
   century: order
 };
-keep.week = keep.hour;
 keep.season = keep.date;
 keep.quarter = keep.date;
 const dstAwareUnits = {
@@ -3623,7 +3634,6 @@ const dstAwareUnits = {
   quarter: true,
   season: true,
   month: true,
-  week: true,
   date: true
 };
 const keepDate = {
@@ -3659,6 +3669,9 @@ const add = function(num, unit) {
       return fractional;
     }
   }
+  if (unit === "week") {
+    return s.add(num * 7, "day");
+  }
   if (!Object.prototype.hasOwnProperty.call(ms, unit) && !Object.prototype.hasOwnProperty.call(keep, unit) && unit !== "weekend") {
     if (s.silent === false) {
       console.warn(`Warn: unsupported arithmetic unit "${inputUnit}"`);
@@ -3667,7 +3680,7 @@ const add = function(num, unit) {
   }
   if (ms[unit]) {
     s.epoch += ms[unit] * num;
-  } else if (unit === "week" || unit === "weekend") {
+  } else if (unit === "weekend") {
     s.epoch += ms.day * (num * 7);
   } else if (unit === "quarter" || unit === "season") {
     s.epoch += ms.month * (num * 3);
@@ -3690,12 +3703,6 @@ const add = function(num, unit) {
   if (unit === "month") {
     want.month = old.month() + num;
     want = months(want, old);
-  }
-  if (unit === "week") {
-    const sum = old.date() + num * 7;
-    if (sum <= 28 && sum > 1) {
-      want.date = sum;
-    }
   }
   if (unit === "weekend" && s.day() !== 6) {
     s = s.day(6, true);
@@ -3820,9 +3827,16 @@ const isSame = function(b, unit, tzAware = true) {
     return false;
   }
   const name = unit.replace(/ies$/, "y").replace(/s$/, "");
-  if (tzAware === true && a.tz !== other.tz) {
+  const alignZone = tzAware === true && a.tz !== other.tz;
+  const alignWeek = name === "week" && a._weekStart !== other._weekStart;
+  if (alignZone || alignWeek) {
     other = other.clone();
-    other.tz = a.tz;
+    if (alignZone) {
+      other.tz = a.tz;
+    }
+    if (alignWeek) {
+      other._weekStart = a._weekStart;
+    }
   }
   if (Object.hasOwn(print, name)) {
     return print[name](a) === print[name](other);

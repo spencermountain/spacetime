@@ -115,6 +115,19 @@ const methods = {
     }
     return 52
   } as GetSet<number, number | string>,
+  // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
+  isoWeek: function (this: Spacetime) {
+    const d = this.d
+    // use the local calendar date only, so dst and offsets cannot shift it
+    const tmp = new Date(0)
+    tmp.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+    // the thursday of this week decides which year the week belongs to
+    const weekday = tmp.getUTCDay() || 7
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - weekday)
+    const jan1 = new Date(0)
+    jan1.setUTCFullYear(tmp.getUTCFullYear(), 0, 1)
+    return Math.ceil(((tmp.getTime() - jan1.getTime()) / ms.day + 1) / 7)
+  },
   //either name or number
   month: function (this: Spacetime, input?: number | string, goFwd?: boolean) {
     if (input !== undefined) {

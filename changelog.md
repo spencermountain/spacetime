@@ -10,6 +10,13 @@ This project follows semVer, where:
 
 -->
 
+### 7.20.0 [Dec 2026]
+
+- **[new]** - `.isoWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW')',
+- **[fix]** - week-orientation issues #535 #538 #539
+- **[fix]** - DST-movement issues #533 #534 #536
+- **[fix]** - temporal-api symmetry #537
+
 ### 7.19.0 [Nov 2026]
 
 - **[fix]** - [30-some hardening fixes](https://github.com/spencermountain/spacetime/pulls?q=is%3Apr+state%3Aclosed+author%3AAschenbath) by Nash Aschenbath 💝
