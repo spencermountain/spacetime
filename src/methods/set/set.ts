@@ -258,6 +258,22 @@ const week = function (s: Spacetime, n: number | string, goFwd?: boolean): Space
   return s
 }
 
+// us week: weeks start sunday, week 1 holds jan 1st
+const usWeek = function (s: Spacetime, n: number | string, goFwd?: boolean): Spacetime {
+  const old = s.clone()
+  n = validate(n)
+  // late december can already be week 1 of next year - stay in that week
+  if (n === 1 && s.month() === 11 && s.usWeek() === 1) {
+    s = s.year(s.year() + 1)
+  }
+  s = s.month(0)
+  s = s.date(1)
+  s = s.day(0, false) // go backwards to sunday
+  s = s.add(n - 1, 'weeks')
+  s = fwdBkwd(s, old, goFwd, 'year')
+  return s
+}
+
 const dayOfYear = function (s: Spacetime, n: number | string, goFwd?: boolean): number {
   const ordinal = validate(n)
   const yearStart = s.startOf('year')
@@ -285,6 +301,7 @@ export {
   month,
   year,
   week,
+  usWeek,
   dayOfYear,
   fwdBkwd,
 }

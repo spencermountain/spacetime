@@ -293,6 +293,11 @@ export interface Spacetime {
   /** set the ISO-8601 week-number of the year (1-53) */
   week(value: number | string, goForward?: boolean): Spacetime
 
+  /** get the US-style week-number of the year (1-53), like moment. Weeks start on Sunday, and the week containing January 1st is week 1 */
+  usWeek(): number
+  /** set the US-style week-number of the year (1-53) */
+  usWeek(value: number | string, goForward?: boolean): Spacetime
+
   /** get the fiscal-quarter (1-4) */
   quarter(): number
   /** set the fiscal-quarter (1-4). also accepts 'q1'..'q4' */
@@ -328,7 +333,7 @@ export interface Spacetime {
   dayName(value: string, goForward?: boolean): Spacetime
 
   /** get the day as an integer 1-365 */
-  dayOfYear(): string
+  dayOfYear(): number
   /** set the day of the year */
   dayOfYear(value: number | string, goForward?: boolean): Spacetime
 

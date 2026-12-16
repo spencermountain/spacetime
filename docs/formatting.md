@@ -26,6 +26,7 @@ s.format('on {day-short} {date-pad}') // 'on Mon 03'
 | `iso-utc` | `2017-04-03T21:01:00.000Z` |  | same instant in UTC |
 | `iso-full` | `2017-04-03T17:01:00-04:00[America/New_York]` |  |  |
 | `sql` | `2017-04-03 17:01:00` | `iso 9075` | no timezone offset |
+| `json` | `{ year: 2017, month: 3, ... }` |  | returns an object of date fields, not a string |
 | `nice` | `Apr 3rd, 5:01pm` | `nice-short` |  |
 | `nice-24` | `Apr 3rd, 17:01` | `nice-short-24` |  |
 | `nice-year` | `Apr 3rd, 2017` |  |  |
@@ -54,10 +55,13 @@ s.format('on {day-short} {date-pad}') // 'on Mon 03'
 | `year` | `2017` |  |  |
 | `year-short` | `'17` |  | includes a leading apostrophe |
 | `iso-year` | `2017` | `year-iso` |  |
-| `iso-week` | `14` |  | ISO-8601 week of the year |
-| `iso-week-pad` | `14` |  | padded ISO-8601 week of the year |
+| `iso-week` | `14` | `week` | ISO-8601 week of the year |
+| `iso-week-pad` | `14` | `week-pad` | padded ISO-8601 week of the year |
+| `us-week` | `14` |  | US-style week of the year, like moment's `w` (Sunday start, week 1 contains Jan 1) |
+| `us-week-pad` | `14` |  | padded US-style week of the year |
 | `time` | `5:01pm` | `time-12`, `time-h12` |  |
-| `time-24` | `17:01` | `time-h24` |  |
+| `time-24` | `17:01` | `time-h24` | hour is not padded: `0:05` |
+| `time-24-pad` | `17:01` |  | padded hour: `00:05` |
 | `hour` | `5` |  | 12-hour clock |
 | `hour-pad` | `05` |  | padded 12-hour clock |
 | `hour-24` | `17` |  | 24-hour clock |
@@ -94,6 +98,8 @@ used as timezone identifiers.
 
 Named tokens and aliases also work inside braces. `{time}` already includes AM/PM.
 Use `iso-month` for a one-based padded month; `month-pad` is zero-based.
+An unknown token inside braces becomes an empty string, and an unknown bare name
+falls back to `iso-short`. Create the date with `{ silent: false }` to log a warning for either.
 
 - `'{iso-year}-{iso-month}-{date-pad}'`  →  ***2017-04-03***
 - `"{hour} o'clock"`  →  ***5 o'clock***
@@ -114,13 +120,16 @@ other Moment or Unicode tokens may not be supported. `""` means an empty string.
 | `y` | `2017` | `Y`, `yyy`, `YYY`, `yyyy`, `YYYY` | year |
 | `yy` | `17` | `YY` | two-digit year |
 | `yyyyy` | `02017` |  | year with a leading zero |
-| `Q` | `2` | `q`, `QQ`, `qq`, `QQQ`, `qqq`, `QQQQ`, `qqqq` | quarter number |
+| `Q` | `2` | `q`, `QQ`, `qq` | quarter number |
+| `QQQ` | `Q2` | `qqq` | short quarter |
+| `QQQQ` | `2nd quarter` | `qqqq` | long quarter |
 | `M` | `4` | `L` | one-based month |
 | `MM` | `04` | `LL` | padded one-based month |
 | `MMM` | `Apr` | `LLL` | short month name |
 | `MMMM` | `April` | `LLLL` | full month name |
-| `w` | `14` |  | week of the year |
-| `ww` | `14` |  | padded week of the year |
+| `MMMMM` | `A` | `LLLLL` | first letter of month |
+| `w` | `14` |  | US-style week of the year, like moment |
+| `ww` | `14` |  | padded US-style week of the year |
 | `W` | `14` |  | ISO-8601 week of the year |
 | `WW` | `14` |  | padded ISO-8601 week of the year |
 | `d` | `3` |  | day of the month |
@@ -130,7 +139,8 @@ other Moment or Unicode tokens may not be supported. `""` means an empty string.
 | `DDD` | `093` |  | day of the year, three digits |
 | `E` | `Mon` | `EE`, `EEE`, `eee`, `ccc` | short weekday name |
 | `EEEE` | `Monday` | `eeee`, `cccc` | full weekday name |
-| `EEEEE` | `M` | `eeeee` | first letter of weekday |
+| `EEEEE` | `M` | `eeeee`, `ccccc` | first letter of weekday |
+| `EEEEEE` | `Mo` | `eeeeee`, `cccccc` | two-letter weekday |
 | `e` | `1` | `c`, `ee`, `cc` | weekday number (Sunday = 0) |
 | `a` | `PM` | `aa`, `aaa`, `aaaa` | AM/PM |
 | `h` | `5` |  | 12-hour clock (1-12) |
@@ -153,6 +163,14 @@ other Moment or Unicode tokens may not be supported. `""` means an empty string.
 | `z` | `America/New_York` | `v`, `zz`, `vv`, `zzz`, `vvv`, `zzzz`, `vvvv` | timezone name |
 | `Z` | `-0400` | `V`, `ZZ`, `VV`, `ZZZ`, `VVV` | UTC offset without colon |
 | `ZZZZ` | `-04:00` | `VVVV` | UTC offset with colon |
+| `X` | `1491253260` |  | epoch in seconds, like moment |
+| `x` | `1491253260000` |  | epoch in milliseconds, like moment |
+| `XX` | `-0400` |  | ISO offset without colon; `Z` for UTC |
+| `XXX` | `-04:00` |  | ISO offset with colon; `Z` for UTC |
+| `xx` | `-0400` |  | ISO offset without colon; `+0000` for UTC |
+| `xxx` | `-04:00` |  | ISO offset with colon; `+00:00` for UTC |
+| `O` | `GMT-4` |  | short GMT offset; `GMT` for UTC |
+| `OOOO` | `GMT-04:00` |  | long GMT offset; `GMT` for UTC |
 
 Combine tokens into a pattern, and quote literal text with single quotes.
 Use `''` for a literal apostrophe, inside or outside quoted text.

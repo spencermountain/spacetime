@@ -61,6 +61,8 @@ const format: Record<string, Formatter> = {
   },
   'iso-week': (s) => s.week(),
   'iso-week-pad': (s) => zeroPad(s.week()),
+  'us-week': (s) => s.usWeek(),
+  'us-week-pad': (s) => zeroPad(s.usWeek()),
   'iso-year': (s) => {
     const year = s.year()
     if (year > 9999) {
@@ -78,6 +80,7 @@ const format: Record<string, Formatter> = {
 
   time: (s) => s.time(),
   'time-24': (s) => `${s.hour24()}:${zeroPad(s.minute())}`,
+  'time-24-pad': (s) => `${zeroPad(s.hour24())}:${zeroPad(s.minute())}`,
 
   hour: (s) => s.hour12(),
   'hour-pad': (s) => zeroPad(s.hour12()),
@@ -179,6 +182,8 @@ const aliases: Record<string, string> = {
   'month-num': 'month-number',
   'month-iso': 'iso-month',
   'year-iso': 'iso-year',
+  week: 'iso-week',
+  'week-pad': 'iso-week-pad',
   'nice-short': 'nice',
   'nice-short-24': 'nice-24',
   mdy: 'numeric-us',
@@ -192,6 +197,13 @@ const aliases: Record<string, string> = {
   'day-nice': 'nice-day'
 }
 Object.keys(aliases).forEach((k) => (format[k] = format[aliases[k]]))
+
+// unknown tokens are quiet by default, like other spacetime warnings
+const warn = (s: Spacetime, key: string): void => {
+  if (s.silent === false) {
+    console.warn(`Spacetime: unknown format '${key}'`) // eslint-disable-line no-console
+  }
+}
 
 // (usually a string, but .format('json') returns an object)
 const printFormat = (s: Spacetime, str = '', overrides?: Record<string, Formatter>) => {
@@ -230,11 +242,14 @@ const printFormat = (s: Spacetime, str = '', overrides?: Record<string, Formatte
         }
         return out
       }
+      warn(s, fmt)
       return ''
     })
     return str
   }
-
+  if (str !== '') {
+    warn(s, str)
+  }
   return s.format('iso-short')
 }
 export default printFormat

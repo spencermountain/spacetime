@@ -78,14 +78,14 @@ const formatTimezone = (offset, delimiter = "") => {
   return `${sign}${hours}${delimiter}${minutes}`;
 };
 
-const warn = (s, message) => {
+const warn$1 = (s, message) => {
   if (s.silent === false) {
     console.warn(`Warn: ${message}`);
   }
 };
 const isoCalendar = (s, value) => {
   if (value.calendarId !== "iso8601") {
-    warn(s, `Temporal calendar "${value.calendarId}" converted to iso8601`);
+    warn$1(s, `Temporal calendar "${value.calendarId}" converted to iso8601`);
     return value.withCalendar("iso8601");
   }
   return value;
@@ -109,12 +109,12 @@ const parseTemporal = (s, input) => {
   if (input instanceof T.ZonedDateTime || input instanceof T.Instant) {
     const value = input instanceof T.ZonedDateTime ? isoCalendar(s, input) : input;
     if (value.epochNanoseconds % 1000000n !== 0n) {
-      warn(s, "Temporal sub-millisecond precision discarded; use spacetime/temporal to preserve it");
+      warn$1(s, "Temporal sub-millisecond precision discarded; use spacetime/temporal to preserve it");
     }
     s.epoch = value.epochMilliseconds;
     const native = value instanceof T.Instant ? value.toZonedDateTimeISO(temporalZone(s)) : value.withTimeZone(temporalZone(s));
     if (Math.round(s.offset() * 6e10) !== native.offsetNanoseconds) {
-      warn(s, "Spacetime timezone rules differ from Temporal at this instant; use spacetime/temporal for native wall-clock values");
+      warn$1(s, "Spacetime timezone rules differ from Temporal at this instant; use spacetime/temporal for native wall-clock values");
     }
     return s;
   }
@@ -122,7 +122,7 @@ const parseTemporal = (s, input) => {
     return parseTemporal(s, isoCalendar(s, input).toZonedDateTime(temporalZone(s)));
   }
   if (incomplete(input, T)) {
-    warn(s, "Temporal input requires a complete date; convert it to a PlainDateTime or ZonedDateTime first");
+    warn$1(s, "Temporal input requires a complete date; convert it to a PlainDateTime or ZonedDateTime first");
     s.epoch = null;
     return s;
   }
@@ -1415,13 +1415,13 @@ function set$3(val) {
   titleCaseEnabled = val;
 }
 
-const isoOffset = (s) => {
+const isoOffset$1 = (s) => {
   const offset = s.timezone().current.offset;
   return !offset ? "Z" : formatTimezone(offset, ":");
 };
 
 const timezoneShort = (s) => {
-  const offset = isoOffset(s);
+  const offset = isoOffset$1(s);
   const fallback = offset === "Z" ? "UTC" : `UTC${offset}`;
   if (typeof Intl === "undefined" || typeof Intl.DateTimeFormat !== "function") {
     return fallback;
@@ -1486,6 +1486,8 @@ const format = {
   },
   "iso-week": (s) => s.week(),
   "iso-week-pad": (s) => zeroPad(s.week()),
+  "us-week": (s) => s.usWeek(),
+  "us-week-pad": (s) => zeroPad(s.usWeek()),
   "iso-year": (s) => {
     const year = s.year();
     if (year > 9999) {
@@ -1501,6 +1503,7 @@ const format = {
   },
   time: (s) => s.time(),
   "time-24": (s) => `${s.hour24()}:${zeroPad(s.minute())}`,
+  "time-24-pad": (s) => `${zeroPad(s.hour24())}:${zeroPad(s.minute())}`,
   hour: (s) => s.hour12(),
   "hour-pad": (s) => zeroPad(s.hour12()),
   "hour-24": (s) => s.hour24(),
@@ -1519,7 +1522,7 @@ const format = {
   json: (s) => s.json(),
   timezone: (s) => s.timezone().name,
   "timezone-short": timezoneShort,
-  offset: (s) => isoOffset(s),
+  offset: (s) => isoOffset$1(s),
   numeric: (s) => `${s.year()}/${zeroPad(s.month() + 1)}/${zeroPad(s.date())}`,
   // yyyy/mm/dd
   "numeric-us": (s) => `${zeroPad(s.month() + 1)}/${zeroPad(s.date())}/${s.year()}`,
@@ -1537,7 +1540,7 @@ const format = {
     const minute = zeroPad(s.minute());
     const second = zeroPad(s.second());
     const ms = zeroPad(s.millisecond(), 3);
-    const offset = isoOffset(s);
+    const offset = isoOffset$1(s);
     return `${year}-${month}-${date}T${hour}:${minute}:${second}.${ms}${offset}`;
   },
   "iso-short": (s) => {
@@ -1550,7 +1553,7 @@ const format = {
     return new Date(s.epoch).toISOString();
   },
   "iso-full": (s) => {
-    const offset = isoOffset(s);
+    const offset = isoOffset$1(s);
     const ms = s.millisecond();
     const fraction = ms ? "." + String(ms / 1e3).slice(2) : "";
     let iso = s.format("iso").slice(0, -(offset.length + 4)) + fraction + offset;
@@ -1593,6 +1596,8 @@ const aliases = {
   "month-num": "month-number",
   "month-iso": "iso-month",
   "year-iso": "iso-year",
+  week: "iso-week",
+  "week-pad": "iso-week-pad",
   "nice-short": "nice",
   "nice-short-24": "nice-24",
   mdy: "numeric-us",
@@ -1606,6 +1611,11 @@ const aliases = {
   "day-nice": "nice-day"
 };
 Object.keys(aliases).forEach((k) => format[k] = format[aliases[k]]);
+const warn = (s, key) => {
+  if (s.silent === false) {
+    console.warn(`Spacetime: unknown format '${key}'`);
+  }
+};
 const printFormat = (s, str = "", overrides) => {
   if (s.isValid() !== true) {
     return "";
@@ -1638,15 +1648,39 @@ const printFormat = (s, str = "", overrides) => {
         }
         return out;
       }
+      warn(s, fmt);
       return "";
     });
     return str;
+  }
+  if (str !== "") {
+    warn(s, str);
   }
   return s.format("iso-short");
 };
 
 const fraction = (s, n) => {
   return zeroPad(s.millisecond(), 3).padEnd(n, "0").slice(0, n);
+};
+const isoOffset = (s, delimiter, useZ) => {
+  const offset = s.timezone().current.offset;
+  if (useZ && !offset) {
+    return "Z";
+  }
+  return formatTimezone(offset, delimiter);
+};
+const gmtOffset = (s, long) => {
+  const offset = s.timezone().current.offset;
+  if (!offset) {
+    return "GMT";
+  }
+  if (long) {
+    return "GMT" + formatTimezone(offset, ":");
+  }
+  const str = formatTimezone(offset, ":");
+  const hours = String(Number(str.slice(1, 3)));
+  const minutes = str.slice(4) === "00" ? "" : str.slice(3);
+  return "GMT" + str[0] + hours + minutes;
 };
 const yearWidth = (s, n) => {
   const year = s.year();
@@ -1669,17 +1703,18 @@ const mapping = {
   //quarter
   Q: (s) => s.quarter(),
   QQ: (s) => s.quarter(),
-  QQQ: (s) => s.quarter(),
-  QQQQ: (s) => s.quarter(),
+  QQQ: (s) => "Q" + s.quarter(),
+  QQQQ: (s) => ordinal(s.quarter()) + " quarter",
   //month
   M: (s) => s.month() + 1,
   MM: (s) => zeroPad(s.month() + 1),
   MMM: (s) => s.format("month-short"),
   MMMM: (s) => s.format("month"),
-  //week
-  w: (s) => s.week(),
-  ww: (s) => zeroPad(s.week()),
-  //iso week (same as w)
+  MMMMM: (s) => s.format("month")[0],
+  //week of year, like moment
+  w: (s) => s.usWeek(),
+  ww: (s) => zeroPad(s.usWeek()),
+  //iso week
   W: (s) => s.week(),
   WW: (s) => zeroPad(s.week()),
   //date of month
@@ -1697,11 +1732,13 @@ const mapping = {
   EEE: (s) => s.format("day-short"),
   EEEE: (s) => s.format("day"),
   EEEEE: (s) => s.format("day")[0],
+  EEEEEE: (s) => s.format("day").slice(0, 2),
   e: (s) => s.day(),
   ee: (s) => s.day(),
   eee: (s) => s.format("day-short"),
   eeee: (s) => s.format("day"),
   eeeee: (s) => s.format("day")[0],
+  eeeeee: (s) => s.format("day").slice(0, 2),
   //am/pm
   a: (s) => s.ampm().toUpperCase(),
   aa: (s) => s.ampm().toUpperCase(),
@@ -1738,7 +1775,18 @@ const mapping = {
   Z: (s) => formatTimezone(s.timezone().current.offset),
   ZZ: (s) => formatTimezone(s.timezone().current.offset),
   ZZZ: (s) => formatTimezone(s.timezone().current.offset),
-  ZZZZ: (s) => formatTimezone(s.timezone().current.offset, ":")
+  ZZZZ: (s) => formatTimezone(s.timezone().current.offset, ":"),
+  //single X and x are epochs, like moment
+  X: (s) => Math.floor(s.epoch / 1e3),
+  x: (s) => s.epoch,
+  //repeated X and x are iso offsets, like the unicode spec - 'Z' for utc, or never
+  XX: (s) => isoOffset(s, "", true),
+  XXX: (s) => isoOffset(s, ":", true),
+  xx: (s) => isoOffset(s, "", false),
+  xxx: (s) => isoOffset(s, ":", false),
+  //localized gmt offset
+  O: (s) => gmtOffset(s, false),
+  OOOO: (s) => gmtOffset(s, true)
 };
 const addAlias = (char, to, n) => {
   let name = char;
@@ -1750,9 +1798,9 @@ const addAlias = (char, to, n) => {
   }
 };
 addAlias("q", "Q", 4);
-addAlias("L", "M", 4);
+addAlias("L", "M", 5);
 addAlias("Y", "y", 4);
-addAlias("c", "e", 4);
+addAlias("c", "e", 6);
 addAlias("v", "z", 4);
 addAlias("V", "Z", 4);
 const escapeChars = function(arr) {
@@ -3023,6 +3071,19 @@ const week = function(s, n, goFwd) {
   s = fwdBkwd(s, old, goFwd, "year");
   return s;
 };
+const usWeek = function(s, n, goFwd) {
+  const old = s.clone();
+  n = validate(n);
+  if (n === 1 && s.month() === 11 && s.usWeek() === 1) {
+    s = s.year(s.year() + 1);
+  }
+  s = s.month(0);
+  s = s.date(1);
+  s = s.day(0, false);
+  s = s.add(n - 1, "weeks");
+  s = fwdBkwd(s, old, goFwd, "year");
+  return s;
+};
 const dayOfYear = function(s, n, goFwd) {
   const ordinal = validate(n);
   const yearStart = s.startOf("year");
@@ -3358,6 +3419,28 @@ const methods$4 = {
     const jan1 = /* @__PURE__ */ new Date(0);
     jan1.setUTCFullYear(tmp.getUTCFullYear(), 0, 1);
     return Math.ceil(((tmp.getTime() - jan1.getTime()) / ms.day + 1) / 7);
+  },
+  // US week number (1-53), like moment: weeks start sunday, and the week holding jan 1st is week 1 of that year
+  usWeek: function(num, goFwd) {
+    if (num !== void 0) {
+      let s = this.clone();
+      s = usWeek(s, num, goFwd);
+      s = clearMinutes(s);
+      return s;
+    }
+    const d = this.d;
+    const year = d.getUTCFullYear();
+    const today = /* @__PURE__ */ new Date(0);
+    today.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate());
+    const saturday = /* @__PURE__ */ new Date(0);
+    saturday.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate() + 6 - today.getUTCDay());
+    if (saturday.getUTCFullYear() > year) {
+      return 1;
+    }
+    const jan1 = /* @__PURE__ */ new Date(0);
+    jan1.setUTCFullYear(year, 0, 1);
+    const daysIn = Math.round((today.getTime() - jan1.getTime()) / ms.day);
+    return Math.floor((daysIn + jan1.getUTCDay()) / 7) + 1;
   },
   //either name or number
   month: function(input, goFwd) {

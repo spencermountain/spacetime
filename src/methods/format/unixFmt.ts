@@ -1,10 +1,33 @@
-import { formatTimezone, zeroPad as pad } from '../../fns.ts'
+import { formatTimezone, zeroPad as pad, ordinal } from '../../fns.ts'
 import type { Spacetime } from '../../types/index.ts'
 //parse this insane unix-time-templating thing, from the 19th century
 //http://unicode.org/reports/tr35/tr35-25.html#Date_Format_Patterns
 
 const fraction = (s: Spacetime, n: number): string => {
   return pad(s.millisecond(), 3).padEnd(n, '0').slice(0, n)
+}
+
+// iso-style offsets: X uses 'Z' for utc, x never does
+const isoOffset = (s: Spacetime, delimiter: string, useZ: boolean): string => {
+  const offset = s.timezone().current.offset
+  if (useZ && !offset) {
+    return 'Z'
+  }
+  return formatTimezone(offset, delimiter)
+}
+// 'GMT-4', 'GMT+5:30', or 'GMT' for utc
+const gmtOffset = (s: Spacetime, long: boolean): string => {
+  const offset = s.timezone().current.offset
+  if (!offset) {
+    return 'GMT'
+  }
+  if (long) {
+    return 'GMT' + formatTimezone(offset, ':')
+  }
+  const str = formatTimezone(offset, ':') // '-04:00'
+  const hours = String(Number(str.slice(1, 3)))
+  const minutes = str.slice(4) === '00' ? '' : str.slice(3)
+  return 'GMT' + str[0] + hours + minutes
 }
 
 const yearWidth = (s: Spacetime, n: number): string => {
@@ -32,19 +55,20 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   //quarter
   Q: (s: Spacetime) => s.quarter(),
   QQ: (s: Spacetime) => s.quarter(),
-  QQQ: (s: Spacetime) => s.quarter(),
-  QQQQ: (s: Spacetime) => s.quarter(),
+  QQQ: (s: Spacetime) => 'Q' + s.quarter(),
+  QQQQ: (s: Spacetime) => ordinal(s.quarter()) + ' quarter',
 
   //month
   M: (s: Spacetime) => s.month() + 1,
   MM: (s: Spacetime) => pad(s.month() + 1),
   MMM: (s: Spacetime) => s.format('month-short'),
   MMMM: (s: Spacetime) => s.format('month'),
+  MMMMM: (s: Spacetime) => s.format('month')[0],
 
-  //week
-  w: (s: Spacetime) => s.week(),
-  ww: (s: Spacetime) => pad(s.week()),
-  //iso week (same as w)
+  //week of year, like moment
+  w: (s: Spacetime) => s.usWeek(),
+  ww: (s: Spacetime) => pad(s.usWeek()),
+  //iso week
   W: (s: Spacetime) => s.week(),
   WW: (s: Spacetime) => pad(s.week()),
 
@@ -65,11 +89,13 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   EEE: (s: Spacetime) => s.format('day-short'),
   EEEE: (s: Spacetime) => s.format('day'),
   EEEEE: (s: Spacetime) => s.format('day')[0],
+  EEEEEE: (s: Spacetime) => s.format('day').slice(0, 2),
   e: (s: Spacetime) => s.day(),
   ee: (s: Spacetime) => s.day(),
   eee: (s: Spacetime) => s.format('day-short'),
   eeee: (s: Spacetime) => s.format('day'),
   eeeee: (s: Spacetime) => s.format('day')[0],
+  eeeeee: (s: Spacetime) => s.format('day').slice(0, 2),
 
   //am/pm
   a: (s: Spacetime) => s.ampm().toUpperCase(),
@@ -110,7 +136,18 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   Z: (s: Spacetime) => formatTimezone(s.timezone().current.offset),
   ZZ: (s: Spacetime) => formatTimezone(s.timezone().current.offset),
   ZZZ: (s: Spacetime) => formatTimezone(s.timezone().current.offset),
-  ZZZZ: (s: Spacetime) => formatTimezone(s.timezone().current.offset, ':')
+  ZZZZ: (s: Spacetime) => formatTimezone(s.timezone().current.offset, ':'),
+  //single X and x are epochs, like moment
+  X: (s: Spacetime) => Math.floor(s.epoch / 1000),
+  x: (s: Spacetime) => s.epoch,
+  //repeated X and x are iso offsets, like the unicode spec - 'Z' for utc, or never
+  XX: (s: Spacetime) => isoOffset(s, '', true),
+  XXX: (s: Spacetime) => isoOffset(s, ':', true),
+  xx: (s: Spacetime) => isoOffset(s, '', false),
+  xxx: (s: Spacetime) => isoOffset(s, ':', false),
+  //localized gmt offset
+  O: (s: Spacetime) => gmtOffset(s, false),
+  OOOO: (s: Spacetime) => gmtOffset(s, true)
 }
 
 const addAlias = (char: string, to: string, n: number): void => {
@@ -123,9 +160,9 @@ const addAlias = (char: string, to: string, n: number): void => {
   }
 }
 addAlias('q', 'Q', 4)
-addAlias('L', 'M', 4)
+addAlias('L', 'M', 5)
 addAlias('Y', 'y', 4)
-addAlias('c', 'e', 4)
+addAlias('c', 'e', 6)
 addAlias('v', 'z', 4)
 addAlias('V', 'Z', 4)
 

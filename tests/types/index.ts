@@ -12,3 +12,4 @@ test('typefile smoketest', (t: test.Test) => {
 import './constructor.test.js'
 import './types.test.js'
 import './iso-week.test.js'
+import './us-week.test.js'

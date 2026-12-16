@@ -1,6 +1,7 @@
 import {
   dayOfYear as _dayOfYear,
   week as setWeek,
+  usWeek as setUsWeek,
   month as _month,
   year as _year,
   fwdBkwd
@@ -86,6 +87,31 @@ const methods = {
     const jan1 = new Date(0)
     jan1.setUTCFullYear(tmp.getUTCFullYear(), 0, 1)
     return Math.ceil(((tmp.getTime() - jan1.getTime()) / ms.day + 1) / 7)
+  } as GetSet<number, number | string>,
+
+  // US week number (1-53), like moment: weeks start sunday, and the week holding jan 1st is week 1 of that year
+  usWeek: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
+    if (num !== undefined) {
+      let s = this.clone()
+      s = setUsWeek(s, num, goFwd)
+      s = clearMinutes(s)
+      return s
+    }
+    const d = this.d
+    const year = d.getUTCFullYear()
+    // local calendar date only, so dst and offsets cannot shift it
+    const today = new Date(0)
+    today.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate())
+    // if this week's saturday is in next year, the week already belongs to it
+    const saturday = new Date(0)
+    saturday.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate() + 6 - today.getUTCDay())
+    if (saturday.getUTCFullYear() > year) {
+      return 1
+    }
+    const jan1 = new Date(0)
+    jan1.setUTCFullYear(year, 0, 1)
+    const daysIn = Math.round((today.getTime() - jan1.getTime()) / ms.day) // 0-based day of year
+    return Math.floor((daysIn + jan1.getUTCDay()) / 7) + 1
   } as GetSet<number, number | string>,
   //either name or number
   month: function (this: Spacetime, input?: number | string, goFwd?: boolean) {

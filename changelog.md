@@ -15,7 +15,12 @@ This project follows semVer, where:
 - **[fix]** - week-orientation issues #535 #538 #539
 - **[fix]** - DST-movement issues #533 #534 #536 #540
 - **[fix]** - temporal-api symmetry #537
-- **[change]** - ISO `.week()` and `.usWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW' | 'U')',
+- **[change]** - harden `.week()` results to ISO-8601 (temporal/eu-style)
+- **[new]** - `.usWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW' | 'U')',
+- **[new]** - formats `iso-month, iso-year, millisecond-pad, AMPM, time-24-pad`
+- **[new]** - missing unix formats `QQQ, QQQQ, MMMMM, EEEEEE, X, XX, XXX`
+- **[change]** - unixFmt `x, xx, xxx` print '+00' instead of 'Z'.
+- **[change]** - format unknown-token warning when `silent:false`
 
 ### 7.19.0 [Nov 2026]
 
