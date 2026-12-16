@@ -1,7 +1,9 @@
 import test from 'tape'
 import spacetime from '../../src/temporal/index.ts'
 
-test('temporal isoWeek', (t) => {
+const options = { skip: !globalThis.Temporal }
+
+test('temporal isoWeek', options, (t) => {
   const table: [string, number][] = [['2020-12-31', 53], ['2021-01-01', 53], ['2021-01-04', 1], ['2023-01-01', 52], ['2024-12-30', 1], ['2017-04-03', 14]]
   table.forEach(([date, week]) => {
     const s = spacetime(date, 'UTC')
