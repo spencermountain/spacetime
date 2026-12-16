@@ -102,7 +102,7 @@ const query = {
     value = Number(String(value).replace(/^q/i, ''))
     return this._with({ month: (value - 1) * 3 + 1, day: 1 }).startOf('day')
   } as ClockMethod,
-  decade(value?: number | string) { return value === undefined ? Math.trunc(this.year() / 10) * 10 : this.year(Number(value)) },
+  decade(value?: number | string) { return value === undefined ? Math.floor(this.year() / 10) * 10 : this.year(Number(value)) },
   century(value?: number | string) {
     if (value !== undefined) {
       return this.year((Number(value) - 1) * 100)
