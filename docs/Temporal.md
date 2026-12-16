@@ -97,7 +97,7 @@ names or fixed offsets such as `'+05:30'`; city-only names are unsupported.
   supported methods.
 - ISO/Gregorian workflows are supported. Non-ISO inputs are normalized to ISO.
   Use native Temporal for other calendars or its full options surface.
-- `.week()` uses ISO week numbers, so it matches `.isoWeek()`. Legacy setter,
+- `.week()` uses ISO week numbers, like the main library. Legacy setter,
   alias, and error behavior may differ. `progress` and `nearest` require an explicit supported unit.
 - Rounding matches the main library: `nearest` rounds an exact halfway point down
   to the earlier boundary, and `season`, `decade`, and `century` work as boundary

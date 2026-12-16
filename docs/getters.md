@@ -20,23 +20,17 @@ s.millisecond() // 0 (0–999)
 s.time() // '5:01am'
 s.quarter() // 2 (1–4)
 s.season() // 'spring' (depends on hemisphere)
-s.week() // week number; see year-boundary caveat below
-s.isoWeek() // 14 (1–53, ISO-8601 week number)
+s.week() // 14 (1–53, ISO-8601 week number; see note below)
 s.dayOfYear() // 94 (1–365, or 1–366 in leap years)
 s.progress() // fractions for century, decade, year, season, quarter, month, week, day, quarterHour, hour, minute
 s.json() // date fields plus timezone and offset (offset in HOURS)
 s.epochSeconds() // whole epoch seconds (method)
 ```
 
-`week()` uses Monday-based week numbering with special year-boundary handling;
-it is not simply the number of seven-day periods since January 1. Years with 53
-ISO weeks return `53` for their last week. Do not assume
-changing `weekStart` changes this getter's numbering.
-
-`isoWeek()` follows ISO-8601: weeks start on Monday, and week 1 is the week
+`week()` follows ISO-8601: weeks start on Monday, and week 1 is the week
 containing January 4th. The first days of January can belong to week 52 or 53
 of the previous year, and the last days of December to week 1 of the next.
-It ignores `weekStart`, and has no setter.
+Changing `weekStart` does not change this numbering.
 
 `progress(unit)` returns a fraction from 0 to 1 rounded to two decimal places;
 without a unit, it returns an object. It measures elapsed time within the unit,

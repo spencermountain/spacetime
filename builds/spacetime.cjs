@@ -1484,8 +1484,8 @@ const format = {
     year = Math.abs(year);
     return year + " BC";
   },
-  "iso-week": (s) => s.isoWeek(),
-  "iso-week-pad": (s) => zeroPad(s.isoWeek()),
+  "iso-week": (s) => s.week(),
+  "iso-week-pad": (s) => zeroPad(s.week()),
   "iso-year": (s) => {
     const year = s.year();
     if (year > 9999) {
@@ -1679,9 +1679,9 @@ const mapping = {
   //week
   w: (s) => s.week(),
   ww: (s) => zeroPad(s.week()),
-  //iso week
-  W: (s) => s.isoWeek(),
-  WW: (s) => zeroPad(s.isoWeek()),
+  //iso week (same as w)
+  W: (s) => s.week(),
+  WW: (s) => zeroPad(s.week()),
   //date of month
   d: (s) => s.date(),
   dd: (s) => zeroPad(s.date()),
@@ -1849,6 +1849,20 @@ const quarters = [
   //oct 1
 ];
 
+const firstMidnight = (s) => {
+  const dayBefore = s.clone();
+  dayBefore.epoch -= ms.day;
+  const shift = quickOffset(dayBefore) - quickOffset(s);
+  if (shift > 0) {
+    const earlier = s.clone();
+    earlier.epoch -= Math.round(shift * ms.hour);
+    if (earlier.date() === s.date() && earlier.hour() === s.hour() && earlier.minute() === s.minute()) {
+      return earlier;
+    }
+  }
+  return s;
+};
+const startsAtMidnight = /* @__PURE__ */ new Set(["day", "week", "month", "quarter", "season", "year"]);
 const units$4 = {
   second: (s) => {
     walkTo(s, {
@@ -1895,7 +1909,7 @@ const units$4 = {
       second: 0,
       millisecond: 0
     });
-    return s;
+    return firstMidnight(s);
   },
   week: (s) => {
     const original = s.clone();
@@ -1909,7 +1923,7 @@ const units$4 = {
       second: 0,
       millisecond: 0
     });
-    return s;
+    return firstMidnight(s);
   },
   month: (s) => {
     walkTo(s, {
@@ -1919,7 +1933,7 @@ const units$4 = {
       second: 0,
       millisecond: 0
     });
-    return s;
+    return firstMidnight(s);
   },
   quarter: (s) => {
     const q = s.quarter();
@@ -1933,7 +1947,7 @@ const units$4 = {
         millisecond: 0
       });
     }
-    return s;
+    return firstMidnight(s);
   },
   season: (s) => {
     const current = s.season();
@@ -1956,7 +1970,7 @@ const units$4 = {
           second: 0,
           millisecond: 0
         });
-        return s;
+        return firstMidnight(s);
       }
     }
     return s;
@@ -1970,7 +1984,7 @@ const units$4 = {
       second: 0,
       millisecond: 0
     });
-    return s;
+    return firstMidnight(s);
   },
   decade: (s) => {
     s = s.startOf("year");
@@ -1993,7 +2007,7 @@ const units$4 = {
       second: 0,
       millisecond: 0
     });
-    return s;
+    return firstMidnight(s);
   }
 };
 const startOf = (a, unit) => {
@@ -2022,6 +2036,8 @@ const endOf = (a, unit) => {
     s = s.add(1, unit);
     if (unit === "date") {
       s = units$4.date(s);
+    } else if (startsAtMidnight.has(unit)) {
+      s = firstMidnight(s);
     }
     s = s.subtract(1, "millisecond");
     return s;
@@ -2037,6 +2053,8 @@ const bounds = (a, unit) => {
   let end = start.add(1, name);
   if (name === "date") {
     end = units$4.date(end);
+  } else if (startsAtMidnight.has(name)) {
+    end = firstMidnight(end);
   }
   end.epoch -= 1;
   return [start, end];
@@ -3321,7 +3339,7 @@ const methods$4 = {
     }
     return sum;
   },
-  //since the start of the year
+  // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
   week: function(num, goFwd) {
     if (num !== void 0) {
       let s = this.clone();
@@ -3329,39 +3347,6 @@ const methods$4 = {
       s = clearMinutes(s);
       return s;
     }
-    const thisOne = this.epoch;
-    let tmp = this.clone();
-    if (tmp.month() === 11 && tmp.date() >= 29) {
-      const startNext = week(tmp.add(15, "days"), 1, false);
-      if (startNext.epoch <= tmp.epoch) {
-        return 1;
-      }
-    }
-    tmp = tmp.month(0);
-    tmp = tmp.date(1);
-    tmp = clearMinutes(tmp);
-    tmp = tmp.day(1, false);
-    if (tmp.month() === 11 && tmp.date() < 29) {
-      tmp = tmp.add(1, "week");
-    }
-    tmp = tmp.minus(2, "hours");
-    if (tmp.epoch > thisOne) {
-      return 1;
-    }
-    let i = 0;
-    const skipWeeks = this.month() * 4;
-    tmp.epoch += ms.week * skipWeeks;
-    i += skipWeeks;
-    for (; i <= 53; i++) {
-      if (tmp.epoch > thisOne) {
-        return i;
-      }
-      tmp = tmp.add(1, "week");
-    }
-    return 52;
-  },
-  // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
-  isoWeek: function() {
     const d = this.d;
     const tmp = /* @__PURE__ */ new Date(0);
     tmp.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());

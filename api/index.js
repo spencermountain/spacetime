@@ -167,12 +167,8 @@ export default {
       "out": "clone/String"
     },
     "week": {
-      "doc": "set or return the week-number of the year (1-52).",
+      "doc": "set or return the ISO-8601 week-number of the year (1-53). Weeks start on Monday, and week 1 contains January 4th.",
       "out": "clone/Number"
-    },
-    "isoWeek": {
-      "doc": "return the ISO-8601 week-number of the year (1-53). Weeks start on Monday, and week 1 contains January 4th.",
-      "out": "Number"
     },
     "quarter": {
       "doc": "set or return the fiscal-quarter (1-4)",

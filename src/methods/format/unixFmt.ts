@@ -44,9 +44,9 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   //week
   w: (s: Spacetime) => s.week(),
   ww: (s: Spacetime) => pad(s.week()),
-  //iso week
-  W: (s: Spacetime) => s.isoWeek(),
-  WW: (s: Spacetime) => pad(s.isoWeek()),
+  //iso week (same as w)
+  W: (s: Spacetime) => s.week(),
+  WW: (s: Spacetime) => pad(s.week()),
 
   //date of month
   d: (s: Spacetime) => s.date(),

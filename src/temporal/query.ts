@@ -82,10 +82,6 @@ const query = {
     }
     return result
   } as ClockMethod,
-  // Temporal's weekOfYear is already ISO-8601
-  isoWeek: function (this: Spacetime) {
-    return clockField(this, 'weekOfYear')
-  },
   weekStart(value?: number | string) {
     if (typeof value === 'string') {
       const name = value.trim().toLowerCase()

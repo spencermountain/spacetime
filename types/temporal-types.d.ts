@@ -97,7 +97,6 @@ export interface Spacetime {
   dayOfYear(value: number): Spacetime
   week(): number
   week(value: number, forward?: boolean): Spacetime
-  isoWeek(): number
   weekStart(value: FieldValue): Spacetime
   quarter(): number
   quarter(value: FieldValue): Spacetime
