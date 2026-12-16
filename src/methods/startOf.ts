@@ -1,8 +1,28 @@
 import seasons from '../data/seasons.ts'
 import quarters from '../data/quarters.ts'
+import ms from '../data/milliseconds.ts'
+import quickOffset from '../timezone/quick.ts'
 import walkTo from './set/walk.ts'
 import { normalize } from '../fns.ts'
 import type { Spacetime, TimeUnit } from '../types/index.ts'
+
+// a fall-back can repeat midnight, like 1am -> 12am in the Azores
+// - the day begins at the first one, an offset-change earlier
+const firstMidnight = (s: Spacetime): Spacetime => {
+  const dayBefore = s.clone()
+  dayBefore.epoch -= ms.day
+  const shift = quickOffset(dayBefore) - quickOffset(s)
+  if (shift > 0) {
+    const earlier = s.clone()
+    earlier.epoch -= Math.round(shift * ms.hour)
+    if (earlier.date() === s.date() && earlier.hour() === s.hour() && earlier.minute() === s.minute()) {
+      return earlier
+    }
+  }
+  return s
+}
+
+const startsAtMidnight = new Set(['day', 'week', 'month', 'quarter', 'season', 'year'])
 
 const units: Record<string, (s: Spacetime) => Spacetime> = {
   second: (s: Spacetime) => {
@@ -50,7 +70,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
       second: 0,
       millisecond: 0
     })
-    return s
+    return firstMidnight(s)
   },
   week: (s: Spacetime) => {
     const original = s.clone()
@@ -64,7 +84,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
       second: 0,
       millisecond: 0
     })
-    return s
+    return firstMidnight(s)
   },
   month: (s: Spacetime) => {
     walkTo(s, {
@@ -74,7 +94,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
       second: 0,
       millisecond: 0
     })
-    return s
+    return firstMidnight(s)
   },
   quarter: (s: Spacetime) => {
     const q = s.quarter()
@@ -88,7 +108,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
         millisecond: 0
       })
     }
-    return s
+    return firstMidnight(s)
   },
   season: (s: Spacetime) => {
     const current = s.season()
@@ -113,7 +133,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
           second: 0,
           millisecond: 0
         })
-        return s
+        return firstMidnight(s)
       }
     }
     return s
@@ -127,7 +147,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
       second: 0,
       millisecond: 0
     })
-    return s
+    return firstMidnight(s)
   },
   decade: (s: Spacetime) => {
     s = s.startOf('year')
@@ -151,7 +171,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
       second: 0,
       millisecond: 0
     })
-    return s
+    return firstMidnight(s)
   }
 }
 
@@ -185,6 +205,9 @@ const endOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
     if (unit === 'date') {
       // A skipped midnight may have moved the previous day's start to 1am.
       s = units.date(s)
+    } else if (startsAtMidnight.has(unit)) {
+      // the next one may begin at a repeated midnight
+      s = firstMidnight(s)
     }
     s = s.subtract(1, 'millisecond')
     return s
@@ -203,6 +226,9 @@ const bounds = (a: Spacetime, unit: TimeUnit): [Spacetime, Spacetime] => {
   if (name === 'date') {
     // A skipped midnight may have moved the previous day's start to 1am.
     end = units.date(end)
+  } else if (startsAtMidnight.has(name)) {
+    // the next one may begin at a repeated midnight
+    end = firstMidnight(end)
   }
   end.epoch -= 1
   return [start, end]
