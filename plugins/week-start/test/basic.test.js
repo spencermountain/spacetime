@@ -43,6 +43,20 @@ test('partial country names match', t => {
   t.end()
 })
 
+test('a full country name wins over a longer name that contains it', t => {
+  const s = spacetime.now('Europe/Berlin')
+  // 'india' is inside 'british indian ocean territory', 'oman' inside 'romania'
+  t.deepEqual(s.weekStart('india'), { day: 'sunday', country: 'india' })
+  t.deepEqual(s.weekStart('oman'), { day: 'sunday', country: 'oman' })
+  t.deepEqual(s.weekStart('samoa'), { day: 'sunday', country: 'samoa' })
+  t.deepEqual(s.weekStart('sudan'), { day: 'sunday', country: 'sudan' })
+  t.deepEqual(s.weekStart('guinea'), { day: 'monday', country: 'guinea' })
+  // the timezone lookup already found them
+  t.deepEqual(spacetime.now('Asia/Kolkata').weekStart(), { day: 'sunday', country: 'india' })
+  t.deepEqual(spacetime.now('Asia/Muscat').weekStart(), { day: 'sunday', country: 'oman' })
+  t.end()
+})
+
 test('country name can be in lower case, upper case or camel case', t => {
   const s = spacetime.now('America/Toronto')
   t.equal(s.weekStart('cana').day, 'sunday')

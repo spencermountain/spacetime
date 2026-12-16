@@ -4,6 +4,17 @@ const firstDay = c.firstDay()
 const loc = c.locations()
 
 function getCountry(country) {
+  // a full name first, so 'india' isn't found inside 'british indian ocean territory'
+  for (const day in firstDay) {
+    if (firstDay.hasOwnProperty(day)) {
+      for (const key in firstDay[day]) {
+        if (firstDay[day].hasOwnProperty(key) && firstDay[day][key] === country) {
+          return { day: day, country: firstDay[day][key] }
+        }
+      }
+    }
+  }
+  // then part of a name, like 'emirates'
   for (const day in firstDay) {
     if (firstDay.hasOwnProperty(day)) {
       for (const key in firstDay[day]) {
