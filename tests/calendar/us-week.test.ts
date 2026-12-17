@@ -82,7 +82,7 @@ test('usWeek setter lands on the sunday of that week', (t) => {
   t.equal(spacetime('2020-12-27', 'UTC').usWeek(1).format('iso-short'), '2020-12-27', 'late december week 1 stays put')
   t.equal(spacetime('2020-12-30', 'UTC').usWeek(1).format('iso-short'), '2020-12-27', 'late december week 1 goes back to its sunday')
   t.equal(spacetime('2020-12-30', 'UTC').usWeek(10).format('iso-short'), '2020-03-01', 'other weeks still count within the calendar year')
-  t.equal(spacetime('2024-06-12 3:45pm', 'UTC').usWeek(10).format('{iso-short} {time-24}'), '2024-03-03 15:00', 'keeps the hour')
+  t.equal(spacetime('2024-06-12 3:45pm', 'UTC').usWeek(10).format('{iso-short} {time-24}'), '2024-03-03 0:00', 'lands at midnight')
   // direction
   const s = spacetime('2024-06-12', 'UTC') // us week 24
   t.equal(s.usWeek(10, true).year(), 2025, 'forward goes to next year')

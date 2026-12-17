@@ -15,12 +15,16 @@ This project follows semVer, where:
 - **[fix]** - week-orientation issues #535 #538 #539
 - **[fix]** - DST-movement issues #533 #534 #536 #540
 - **[fix]** - temporal-api symmetry #537
-- **[change]** - harden `.week()` results to ISO-8601 (temporal/eu-style)
-- **[new]** - `.usWeek()`, 'format('iso-week' | 'iso-week-pad')', '.unixFmt('W' | 'WW' | 'U')',
-- **[new]** - formats `iso-month, iso-year, millisecond-pad, AMPM, time-24-pad`
-- **[new]** - missing unix formats `QQQ, QQQQ, MMMMM, EEEEEE, X, XX, XXX`
-- **[change]** - unixFmt `x, xx, xxx` print '+00' instead of 'Z'.
-- **[change]** - format unknown-token warning when `silent:false`
+- **[change]** - `.week()` is now strictly ISO-8601: Jan 1st-3rd can return `52` or `53` when they belong to the previous year's last week
+- **[change]** - `.week(n)` setter stays in the current week when asking for week 52/53 from those early-January days
+- **[change]** - `.week(n)` and `.usWeek(n)` setters now return the start of that week at midnight, like `.quarter(n)` and the Temporal entry
+- **[new]** - `.usWeek()` getter/setter - Sunday-start weeks, week 1 contains Jan 1st, like moment's `w`
+- **[new]** - formats `iso-week`, `iso-week-pad`, `week`, `week-pad`, `us-week`, `us-week-pad`, `time-24-pad`
+- **[change]** - unixFmt `w`/`ww` now print the US week (`.usWeek()`) instead of the ISO week - differs on Sundays and in early January
+- **[new]** - unixFmt `W`/`WW` for the ISO week, `X`/`x` for the epoch in seconds/milliseconds (like moment), `XX`/`XXX`/`xx`/`xxx` for ISO offsets, `O`/`OOOO` for GMT offsets
+- **[change]** - unixFmt `QQQ`/`QQQQ` print `Q2`/`2nd quarter` instead of `2`; new `MMMMM` and `EEEEEE` widths
+- **[new]** - `.format()` warns on an unknown token when created with `{ silent: false }`
+- **[fix]** - `Format` type lists every token, and `.dayOfYear()` is typed as a number
 
 ### 7.19.0 [Nov 2026]
 

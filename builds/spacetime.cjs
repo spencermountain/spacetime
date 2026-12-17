@@ -3355,12 +3355,6 @@ const methods$5 = {
   }
 };
 
-const clearMinutes = (s) => {
-  s = s.minute(0);
-  s = s.second(0);
-  s = s.millisecond(1);
-  return s;
-};
 const millennium = function(input) {
   if (input !== void 0) {
     if (typeof input === "string") {
@@ -3408,8 +3402,7 @@ const methods$4 = {
     if (num !== void 0) {
       let s = this.clone();
       s = week(s, num, goFwd);
-      s = clearMinutes(s);
-      return s;
+      return s.startOf("day");
     }
     const d = this.d;
     const tmp = /* @__PURE__ */ new Date(0);
@@ -3425,8 +3418,7 @@ const methods$4 = {
     if (num !== void 0) {
       let s = this.clone();
       s = usWeek(s, num, goFwd);
-      s = clearMinutes(s);
-      return s;
+      return s.startOf("day");
     }
     const d = this.d;
     const year = d.getUTCFullYear();

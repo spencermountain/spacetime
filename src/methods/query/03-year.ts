@@ -13,13 +13,6 @@ import seasons from '../../data/seasons.ts'
 import ms from '../../data/milliseconds.ts'
 import type { Spacetime, GetSet } from '../../types/index.ts'
 
-const clearMinutes = (s: Spacetime) => {
-  s = s.minute(0)
-  s = s.second(0)
-  s = s.millisecond(1)
-  return s
-}
-
 const millennium = function (input?: string | number) {
   if (input !== undefined) {
     if (typeof input === 'string') {
@@ -74,8 +67,7 @@ const methods = {
     if (num !== undefined) {
       let s = this.clone()
       s = setWeek(s, num, goFwd)
-      s = clearMinutes(s)
-      return s
+      return s.startOf('day')
     }
     const d = this.d
     // use the local calendar date only, so dst and offsets cannot shift it
@@ -94,8 +86,7 @@ const methods = {
     if (num !== undefined) {
       let s = this.clone()
       s = setUsWeek(s, num, goFwd)
-      s = clearMinutes(s)
-      return s
+      return s.startOf('day')
     }
     const d = this.d
     const year = d.getUTCFullYear()
