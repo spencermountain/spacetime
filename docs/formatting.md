@@ -94,7 +94,7 @@ Timezone calculations continue to use spacetime's own data. Use `timezone` for
 an IANA identifier; short names such as `CST` are ambiguous and should not be
 used as timezone identifiers.
 
-## Inline templates with `{}`
+### Inline templates with `{}`
 
 Named tokens and aliases also work inside braces. `{time}` already includes AM/PM.
 Use `iso-month` for a one-based padded month; `month-pad` is zero-based.
@@ -106,6 +106,9 @@ falls back to `iso-short`. Create the date with `{ silent: false }` to log a war
 - `'{time} sharp'` → _**5:01pm sharp**_
 - `'{day}, {month} {date-ordinal}, {year}'` → _**Monday, April 3rd, 2017**_
 - `'{hour-24-pad}:{minute-pad}:{second-pad}'` → _**17:01:00**_
+
+<br/>
+<br/>
 
 ## `unixFmt(pattern)` — all supported Unicode-style tokens
 
@@ -182,7 +185,7 @@ Use `''` for a literal apostrophe, inside or outside quoted text.
 - `s.unixFmt("''")` → _**'**_
 - `s.unixFmt("h 'o''clock' a")` → _**5 o'clock PM**_
 
-## Other helpers
+### Other helpers
 
 These examples also use the same `s` defined above.
 
@@ -198,9 +201,12 @@ IANA timezone, and their local getters use the host timezone. `toLocalDate()`
 is a deprecated alias. `log()` prints a date for debugging and returns the receiver;
 `debug()` does the same with the time, timezone name, and current offset.
 
----
+<br/>
+<br/>
 
 ## Comparisons
+
+These unix-style templating-shorthands are not as stable as one would hope, and they vary considerably between implementations. Spacetime has tried to make sensible decisions here, but we list-out any potential conflicts here, as help:
 
 ### Coming from moment
 
