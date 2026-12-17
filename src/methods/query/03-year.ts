@@ -61,6 +61,26 @@ const methods = {
     return sum
   } as GetSet<number, number | string>,
 
+  // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
+  weekYear: function (this: Spacetime): number {
+    const week = this.week()
+    const month = this.month()
+    if (week >= 52 && month === 0) {
+      return this.year() - 1
+    }
+    if (week === 1 && month === 11) {
+      return this.year() + 1
+    }
+    return this.year()
+  },
+  // US week-year: late december can already be week 1 of next year
+  usWeekYear: function (this: Spacetime): number {
+    if (this.usWeek() === 1 && this.month() === 11) {
+      return this.year() + 1
+    }
+    return this.year()
+  },
+
   // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
   week: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
     // week-setter

@@ -22,6 +22,8 @@ s.quarter() // 2 (1–4)
 s.season() // 'spring' (depends on hemisphere)
 s.week() // 14 (1–53, ISO-8601 week number; see note below)
 s.usWeek() // 14 (1–53, US-style week number; see note below)
+s.weekYear() // 2017 (the year .week() belongs to; see note below)
+s.usWeekYear() // 2017 (the year .usWeek() belongs to)
 s.dayOfYear() // 94 (1–365, or 1–366 in leap years)
 s.progress() // fractions for century, decade, year, season, quarter, month, week, day, quarterHour, hour, minute
 s.json() // date fields plus timezone and offset (offset in HOURS)
@@ -38,6 +40,11 @@ do for `en-US`: weeks start on Sunday, and week 1 is the week containing
 January 1st. The whole of that week counts as week 1, so the last few days of
 December can return `1`. This differs from Excel's `WEEKNUM`, which numbers
 those December days 53 or 54. Changing `weekStart` does not change this either.
+
+`weekYear()` and `usWeekYear()` give the year a week number belongs to, which is
+what to print beside it. Friday January 1st 2021 is `week()` 53 of `weekYear()` 2020,
+and Tuesday December 31st 2024 is week 1 of 2025. `s.format('iso-week-date')` prints
+the ISO 8601 week date, like `2020-W53-5`.
 
 `progress(unit)` returns a fraction from 0 to 1 rounded to two decimal places;
 without a unit, it returns an object. It measures elapsed time within the unit,

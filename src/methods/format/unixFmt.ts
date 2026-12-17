@@ -38,10 +38,14 @@ const eraName = (s: Spacetime): string => {
   return 'Before Christ'
 }
 
-const yearWidth = (s: Spacetime, n: number): string => {
-  const year = s.year()
-  return (year < 0 ? '-' : '') + pad(Math.abs(year), n)
+// a year padded to n digits, keeping any minus sign
+const signedPad = (year: number, n: number): string => {
+  if (year < 0) {
+    return '-' + pad(Math.abs(year), n)
+  }
+  return pad(year, n)
 }
+const yearWidth = (s: Spacetime, n: number): string => signedPad(s.year(), n)
 
 //time-symbols we support
 const mapping: Record<string, (s: Spacetime) => string | number> = {
@@ -60,6 +64,16 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   yyyy: (s: Spacetime) => yearWidth(s, 4),
   yyyyy: (s: Spacetime) => yearWidth(s, 5),
   yyyyyy: (s: Spacetime) => yearWidth(s, 6),
+  // iso week-year, like date-fns R and luxon kkkk - date-fns pads R but never truncates it
+  R: (s: Spacetime) => s.weekYear(),
+  RR: (s: Spacetime) => signedPad(s.weekYear(), 2),
+  RRR: (s: Spacetime) => signedPad(s.weekYear(), 3),
+  RRRR: (s: Spacetime) => signedPad(s.weekYear(), 4),
+  kkkk: (s: Spacetime) => signedPad(s.weekYear(), 4),
+  // us week-year, like moment gggg and luxon ii
+  gg: (s: Spacetime) => pad(Math.abs(s.usWeekYear()) % 100),
+  gggg: (s: Spacetime) => s.usWeekYear(),
+  ii: (s: Spacetime) => pad(Math.abs(s.usWeekYear()) % 100),
 
   //quarter
   Q: (s: Spacetime) => s.quarter(),
@@ -114,7 +128,7 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   eeee: (s: Spacetime) => s.format('day'),
   eeeee: (s: Spacetime) => s.format('day')[0],
   eeeeee: (s: Spacetime) => s.format('day').slice(0, 2),
-  // iso weekday number, monday is 1 and sunday is 7 - ii is left out, as luxon uses it for the week-year
+  // iso weekday number, monday is 1 and sunday is 7 - ii is the luxon week-year, above
   i: (s: Spacetime) => s.day() || 7,
   iii: (s: Spacetime) => s.format('day-short'),
   iiii: (s: Spacetime) => s.format('day'),
@@ -206,10 +220,6 @@ for (let i = 1; i <= 4; i += 1) {
 for (let i = 5; i <= 9; i += 1) {
   mapping['S'.repeat(i)] = (s: Spacetime) => fraction(s, i)
 }
-// localized presets from date-fns (P, p) and luxon (f, F)
-Object.keys(presets).forEach((k) => {
-  mapping[k] = (s: Spacetime) => presets[k](s, unixFmt)
-})
 
 // support unix-style escaping with ' character
 const escapeChars = function (arr: string[]): string[] {
@@ -291,4 +301,9 @@ const unixFmt = (s: Spacetime, str: string): string => {
     return txt
   }, '')
 }
+// localized presets from date-fns (P, p) and luxon (f, F) - these format themselves with unixFmt
+Object.keys(presets).forEach((k) => {
+  mapping[k] = (s: Spacetime) => presets[k](s, unixFmt)
+})
+
 export default unixFmt

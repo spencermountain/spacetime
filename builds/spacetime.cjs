@@ -1488,6 +1488,17 @@ const format = {
   "iso-week-pad": (s) => zeroPad(s.week()),
   "us-week": (s) => s.usWeek(),
   "us-week-pad": (s) => zeroPad(s.usWeek()),
+  "iso-week-year": (s) => s.weekYear(),
+  "us-week-year": (s) => s.usWeekYear(),
+  // iso-8601 week date, like '2017-W14-1'
+  "iso-week-date": (s) => {
+    const year = s.weekYear();
+    let str = zeroPad(Math.abs(year), 4);
+    if (year < 0) {
+      str = "-" + str;
+    }
+    return `${str}-W${zeroPad(s.week())}-${s.day() || 7}`;
+  },
   "iso-year": (s) => {
     const year = s.year();
     if (year > 9999) {
@@ -1598,6 +1609,8 @@ const aliases = {
   "year-iso": "iso-year",
   week: "iso-week",
   "week-pad": "iso-week-pad",
+  "week-year": "iso-week-year",
+  "week-date": "iso-week-date",
   "nice-short": "nice",
   "nice-short-24": "nice-24",
   mdy: "numeric-us",
@@ -1738,10 +1751,13 @@ const eraName = (s) => {
   }
   return "Before Christ";
 };
-const yearWidth = (s, n) => {
-  const year = s.year();
-  return (year < 0 ? "-" : "") + zeroPad(Math.abs(year), n);
+const signedPad = (year, n) => {
+  if (year < 0) {
+    return "-" + zeroPad(Math.abs(year), n);
+  }
+  return zeroPad(year, n);
 };
+const yearWidth = (s, n) => signedPad(s.year(), n);
 const mapping = {
   G: (s) => s.era(),
   GG: (s) => s.era(),
@@ -1757,6 +1773,16 @@ const mapping = {
   yyyy: (s) => yearWidth(s, 4),
   yyyyy: (s) => yearWidth(s, 5),
   yyyyyy: (s) => yearWidth(s, 6),
+  // iso week-year, like date-fns R and luxon kkkk - date-fns pads R but never truncates it
+  R: (s) => s.weekYear(),
+  RR: (s) => signedPad(s.weekYear(), 2),
+  RRR: (s) => signedPad(s.weekYear(), 3),
+  RRRR: (s) => signedPad(s.weekYear(), 4),
+  kkkk: (s) => signedPad(s.weekYear(), 4),
+  // us week-year, like moment gggg and luxon ii
+  gg: (s) => zeroPad(Math.abs(s.usWeekYear()) % 100),
+  gggg: (s) => s.usWeekYear(),
+  ii: (s) => zeroPad(Math.abs(s.usWeekYear()) % 100),
   //quarter
   Q: (s) => s.quarter(),
   QQ: (s) => s.quarter(),
@@ -1805,7 +1831,7 @@ const mapping = {
   eeee: (s) => s.format("day"),
   eeeee: (s) => s.format("day")[0],
   eeeeee: (s) => s.format("day").slice(0, 2),
-  // iso weekday number, monday is 1 and sunday is 7 - ii is left out, as luxon uses it for the week-year
+  // iso weekday number, monday is 1 and sunday is 7 - ii is the luxon week-year, above
   i: (s) => s.day() || 7,
   iii: (s) => s.format("day-short"),
   iiii: (s) => s.format("day"),
@@ -1890,9 +1916,6 @@ for (let i = 1; i <= 4; i += 1) {
 for (let i = 5; i <= 9; i += 1) {
   mapping["S".repeat(i)] = (s) => fraction(s, i);
 }
-Object.keys(presets).forEach((k) => {
-  mapping[k] = (s) => presets[k](s, unixFmt);
-});
 const escapeChars = function(arr) {
   for (let i = 0; i < arr.length; i += 1) {
     if (arr[i] === `'`) {
@@ -1962,6 +1985,9 @@ const unixFmt = (s, str) => {
     return txt;
   }, "");
 };
+Object.keys(presets).forEach((k) => {
+  mapping[k] = (s) => presets[k](s, unixFmt);
+});
 
 const north = [
   ["spring", 2, 1],
@@ -1992,6 +2018,18 @@ const quarters = [
   [9, 1]
   //oct 1
 ];
+
+const ceil = (s, unit) => {
+  const lower = s.startOf(unit);
+  if (!s.isValid() || lower.epoch === s.epoch) {
+    return lower;
+  }
+  let upper = lower;
+  for (let i = 1; i <= 3 && upper.epoch <= s.epoch; i += 1) {
+    upper = lower.add(i, unit).startOf(unit);
+  }
+  return upper.epoch > s.epoch ? upper : lower.add(1, unit);
+};
 
 const firstMidnight = (s) => {
   const dayBefore = s.clone();
@@ -2177,7 +2215,11 @@ const endOf = (a, unit) => {
   unit = normalize$2(unit);
   if (Object.prototype.hasOwnProperty.call(units$4, unit)) {
     s = units$4[unit](s);
-    s = s.add(1, unit);
+    if (unit === "hour") {
+      s = ceil(s.add(1, "millisecond"), unit);
+    } else {
+      s = s.add(1, unit);
+    }
     if (unit === "date") {
       s = units$4.date(s);
     } else if (startsAtMidnight.has(unit)) {
@@ -2194,7 +2236,7 @@ const bounds = (a, unit) => {
     return [startOf(a, unit), endOf(a, unit)];
   }
   const start = units$4[name](a.clone());
-  let end = start.add(1, name);
+  let end = name === "hour" ? ceil(start.add(1, "millisecond"), name) : start.add(1, name);
   if (name === "date") {
     end = units$4.date(end);
   } else if (startsAtMidnight.has(name)) {
@@ -2237,18 +2279,6 @@ const progress = (s, unit) => {
     obj[k] = yearSpans[k] && s.isValid() ? doYears(s, yearSpans[k], yearStart) : doUnit(s, k);
   });
   return obj;
-};
-
-const ceil = (s, unit) => {
-  const lower = s.startOf(unit);
-  if (!s.isValid() || lower.epoch === s.epoch) {
-    return lower;
-  }
-  let upper = lower;
-  for (let i = 1; i <= 3 && upper.epoch <= s.epoch; i += 1) {
-    upper = lower.add(i, unit).startOf(unit);
-  }
-  return upper.epoch > s.epoch ? upper : lower.add(1, unit);
 };
 
 const units$2 = ["century", "decade", "year", "season", "quarter", "month", "week", "date", "quarterhour", "hour", "minute"];
@@ -2752,13 +2782,26 @@ const methods$8 = {
     return since(this, d);
   },
   next: function(unit) {
+    if (normalize$2(unit) === "hour") {
+      return ceil(this.add(1, "millisecond"), unit);
+    }
     const s = this.add(1, unit);
     return s.startOf(unit);
   },
   //the start of the previous year/week/century
   last: function(unit) {
-    const s = this.subtract(1, unit);
-    return s.startOf(unit);
+    const s = this.subtract(1, unit).startOf(unit);
+    if (normalize$2(unit) === "hour") {
+      const start = this.startOf(unit);
+      if (s.epoch >= start.epoch) {
+        return start.subtract(1, "millisecond").startOf(unit);
+      }
+      const after = s.next(unit);
+      if (after.epoch < start.epoch) {
+        return after;
+      }
+    }
+    return s;
   },
   isValid: function() {
     if (!this.epoch && this.epoch !== 0) {
@@ -3266,7 +3309,7 @@ const methods$6 = {
     const d = this.d;
     if (str !== void 0) {
       const s = this.clone();
-      str = "" + str;
+      str = ("" + str).trim().toLowerCase();
       const m = str.match(/^([0-9]+)(am|pm)$/);
       if (m) {
         let hour = parseInt(m[1], 10);
@@ -3492,6 +3535,25 @@ const methods$4 = {
       sum += getMonthLength(i, year);
     }
     return sum;
+  },
+  // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
+  weekYear: function() {
+    const week = this.week();
+    const month = this.month();
+    if (week >= 52 && month === 0) {
+      return this.year() - 1;
+    }
+    if (week === 1 && month === 11) {
+      return this.year() + 1;
+    }
+    return this.year();
+  },
+  // US week-year: late december can already be week 1 of next year
+  usWeekYear: function() {
+    if (this.usWeek() === 1 && this.month() === 11) {
+      return this.year() + 1;
+    }
+    return this.year();
   },
   // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
   week: function(num, goFwd) {

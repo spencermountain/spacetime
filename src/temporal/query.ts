@@ -105,6 +105,24 @@ const query = {
     }
     return result
   } as ClockMethod,
+  // ISO week-year: the year .week() belongs to
+  weekYear: function (this: Spacetime): number {
+    const week = this.week()
+    if (week >= 52 && this.month() === 0) {
+      return this.year() - 1
+    }
+    if (week === 1 && this.month() === 11) {
+      return this.year() + 1
+    }
+    return this.year()
+  },
+  // US week-year: late december can already be week 1 of next year
+  usWeekYear: function (this: Spacetime): number {
+    if (this.usWeek() === 1 && this.month() === 11) {
+      return this.year() + 1
+    }
+    return this.year()
+  },
   weekStart(value?: number | string) {
     if (typeof value === 'string') {
       const name = value.trim().toLowerCase()

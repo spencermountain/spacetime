@@ -174,6 +174,14 @@ export default {
       "doc": "set or return the US-style week-number of the year (1-53), like moment. Weeks start on Sunday, and the week containing January 1st is week 1.",
       "out": "clone/Number"
     },
+    "weekYear": {
+      "doc": "return the ISO-8601 week-year that .week() belongs to, which differs from .year() for up to three days at each end of the year",
+      "out": "Number"
+    },
+    "usWeekYear": {
+      "doc": "return the US-style week-year that .usWeek() belongs to. The last days of December can belong to the next year",
+      "out": "Number"
+    },
     "quarter": {
       "doc": "set or return the fiscal-quarter (1-4)",
       "out": "clone/Number"

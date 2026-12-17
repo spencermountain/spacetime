@@ -219,6 +219,11 @@ export interface Spacetime {
   /** set the current number of seconds (0-59) */
   second(value: number | string, goForward?: boolean): Spacetime
 
+  /** get the ISO-8601 week-year that .week() belongs to. It differs from .year() for up to three days at each end of the year */
+  weekYear(): number
+  /** get the US-style week-year that .usWeek() belongs to. The last days of December can belong to the next year */
+  usWeekYear(): number
+
   /** alias of second() */
   seconds(): number
   seconds(value: number | string, goForward?: boolean): Spacetime

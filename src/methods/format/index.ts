@@ -63,6 +63,17 @@ const format: Record<string, Formatter> = {
   'iso-week-pad': (s) => zeroPad(s.week()),
   'us-week': (s) => s.usWeek(),
   'us-week-pad': (s) => zeroPad(s.usWeek()),
+  'iso-week-year': (s) => s.weekYear(),
+  'us-week-year': (s) => s.usWeekYear(),
+  // iso-8601 week date, like '2017-W14-1'
+  'iso-week-date': (s) => {
+    const year = s.weekYear()
+    let str = zeroPad(Math.abs(year), 4)
+    if (year < 0) {
+      str = '-' + str
+    }
+    return `${str}-W${zeroPad(s.week())}-${s.day() || 7}`
+  },
   'iso-year': (s) => {
     const year = s.year()
     if (year > 9999) {
@@ -184,6 +195,8 @@ const aliases: Record<string, string> = {
   'year-iso': 'iso-year',
   week: 'iso-week',
   'week-pad': 'iso-week-pad',
+  'week-year': 'iso-week-year',
+  'week-date': 'iso-week-date',
   'nice-short': 'nice',
   'nice-short-24': 'nice-24',
   mdy: 'numeric-us',

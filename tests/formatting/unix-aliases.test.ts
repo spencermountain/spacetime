@@ -53,7 +53,7 @@ test('week and weekday aliases', (t) => {
   t.equal(s.unixFmt('iiii'), 'Monday', 'iiii')
   t.equal(s.unixFmt('iiiii'), 'M', 'iiiii')
   t.equal(s.unixFmt('iiiiii'), 'Mo', 'iiiiii')
-  t.equal(s.unixFmt('ii'), 'ii', 'ii is left alone')
+  t.equal(s.unixFmt('ii'), '17', 'ii is the two-digit us week-year, like luxon')
   t.end()
 })
 
@@ -110,7 +110,5 @@ test('contested letters still print literally', (t) => {
   t.equal(s.unixFmt('T'), 'T', 'T')
   t.equal(s.unixFmt('u'), 'u', 'u')
   t.equal(s.unixFmt('o'), 'o', 'o')
-  t.equal(s.unixFmt('R'), 'R', 'R')
-  t.equal(s.unixFmt('gggg'), 'gggg', 'gggg')
   t.end()
 })

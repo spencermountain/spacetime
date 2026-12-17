@@ -19,6 +19,8 @@ This project follows semVer, where:
 - **[change]** - `.week(n)` setter stays in the current week when asking for week 52/53 from those early-January days
 - **[change]** - `.week(n)` and `.usWeek(n)` setters now return the start of that week at midnight, like `.quarter(n)` and the Temporal entry
 - **[new]** - `.usWeek()` getter/setter - Sunday-start weeks, week 1 contains Jan 1st, like moment's `w`
+- **[new]** - `.weekYear()` and `.usWeekYear()` getters - the year a week number belongs to, for `2020-W53` style output
+- **[new]** - formats `iso-week-year`, `us-week-year`, `iso-week-date` (`2017-W14-1`), and unixFmt `R`/`RRRR`/`kkkk` and `gg`/`gggg`/`ii` week-years
 - **[new]** - formats `iso-week`, `iso-week-pad`, `week`, `week-pad`, `us-week`, `us-week-pad`, `time-24-pad`
 - **[change]** - unixFmt `w`/`ww` now print the US week (`.usWeek()`) instead of the ISO week - differs on Sundays and in early January
 - **[new]** - unixFmt `W`/`WW` for the ISO week, `X`/`x` for the epoch in seconds/milliseconds (like moment), `XX`/`XXX`/`xx`/`xxx` for ISO offsets, `O`/`OOOO` for GMT offsets
