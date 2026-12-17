@@ -607,6 +607,23 @@ const validate$1 = (obj) => {
   }
   return false;
 };
+const fromWeekDate = (year, week, weekday) => {
+  if (week < 1 || week > 53 || weekday < 1 || weekday > 7) {
+    return null;
+  }
+  const jan1 = /* @__PURE__ */ new Date(0);
+  jan1.setUTCFullYear(year, 0, 1);
+  const dow = jan1.getUTCDay();
+  if (week === 53 && dow !== 4 && (dow !== 3 || isLeapYear(year) === false)) {
+    return null;
+  }
+  const jan4 = /* @__PURE__ */ new Date(0);
+  jan4.setUTCFullYear(year, 0, 4);
+  const monday = 4 - ((jan4.getUTCDay() || 7) - 1);
+  const d = /* @__PURE__ */ new Date(0);
+  d.setUTCFullYear(year, 0, monday + (week - 1) * 7 + (weekday - 1));
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth(), date: d.getUTCDate() };
+};
 const clampDate = (obj) => {
   let max = monthLengths[obj.month] || 31;
   if (obj.month === 1 && isLeapYear(obj.year)) {
@@ -837,6 +854,17 @@ const parsers$4 = [
         return null;
       }
       return { parts, time: m[4] || "" };
+    }
+  },
+  // iso week-date "2017-W14-1", "2017W141", or "2017-W14" for its monday - with an optional time
+  {
+    reg: /^([0-9]{4})-?W([0-9]{2})(?:-?([1-7]))?(?:[T ]([0-9.:]+)(Z|[+-][0-9:]+)?)?$/i,
+    parse: (m) => {
+      const parts = fromWeekDate(Number(m[1]), Number(m[2]), Number(m[3] || 1));
+      if (parts === null) {
+        return null;
+      }
+      return { parts, time: m[4] || "", offset: m[5] };
     }
   }
 ];

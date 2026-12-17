@@ -10,6 +10,7 @@ spacetime('July 2, 2017 5:01:00', 'UTC') // parsed string
 spacetime('2019/05/15', 'UTC')
 spacetime('2017-04-03T08:00:00-0700') // fixed-offset timezone: 'etc/gmt+7'
 spacetime('2023-01-01T05:30[America/Denver]') // bracketed IANA timezone
+spacetime('2017-W14-1', 'UTC') // ISO week date: week-year, week, and weekday (1 is Monday)
 spacetime({ year: 2019, month: 'june', date: 1 }, 'UTC')
 spacetime(new Date(1489520157124), 'UTC') // same instant as the native Date
 spacetime.fromUnixSeconds(1489520157, 'UTC') // SECONDS epoch
