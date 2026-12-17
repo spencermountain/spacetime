@@ -62,7 +62,8 @@ const methods = {
     const d = this.d
     if (str !== undefined) {
       const s = this.clone()
-      str = '' + str
+      // accept '3PM' or ' 3pm ', like the temporal entry
+      str = ('' + str).trim().toLowerCase()
       const m = str.match(/^([0-9]+)(am|pm)$/)
       if (m) {
         let hour = parseInt(m[1], 10)
