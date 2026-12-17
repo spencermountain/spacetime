@@ -175,12 +175,12 @@ export default {
       "out": "clone/Number"
     },
     "weekYear": {
-      "doc": "return the ISO-8601 week-year that .week() belongs to, which differs from .year() for up to three days at each end of the year",
-      "out": "Number"
+      "doc": "set or return the ISO-8601 week-year that .week() belongs to, which differs from .year() for up to three days at each end of the year. The setter keeps the week and weekday",
+      "out": "clone/Number"
     },
     "usWeekYear": {
-      "doc": "return the US-style week-year that .usWeek() belongs to. The last days of December can belong to the next year",
-      "out": "Number"
+      "doc": "set or return the US-style week-year that .usWeek() belongs to. The last days of December can belong to the next year. The setter keeps the week and weekday",
+      "out": "clone/Number"
     },
     "quarter": {
       "doc": "set or return the fiscal-quarter (1-4)",

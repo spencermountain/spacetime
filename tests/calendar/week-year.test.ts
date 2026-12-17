@@ -104,3 +104,56 @@ test('week-year formats', (t) => {
   t.equal(spacetime('0044-03-15', 'UTC').unixFmt('RRRR'), '0044', 'padded small year')
   t.end()
 })
+
+test('weekYear setter', (t) => {
+  const s = spacetime('2017-04-03 15:45:30', 'UTC') // monday, 2017-W14-1
+  t.equal(s.weekYear(2020).format('{iso-week-date} {time-24}'), '2020-W14-1 15:45', 'same week and weekday, time kept')
+  t.equal(s.weekYear(2020).format('iso-short'), '2020-03-30', 'monday of week 14, 2020')
+  t.equal(s.weekYear(2021).format('iso-short'), '2021-04-05', 'monday of week 14, 2021')
+  t.equal(s.weekYear(2017).epoch, s.epoch, 'same year is a no-op')
+  const jan1 = spacetime('2021-01-01', 'UTC') // friday, 2020-W53-5
+  t.equal(jan1.weekYear(2026).format('iso-week-date'), '2026-W53-5', '2026 has 53 weeks')
+  t.equal(jan1.weekYear(2026).format('iso-short'), '2027-01-01', 'lands in the next calendar year')
+  t.equal(jan1.weekYear(2021).format('iso-week-date'), '2021-W52-5', 'week 53 clamps to 52 in a short year')
+  t.equal(jan1.weekYear(2021).format('iso-short'), '2021-12-31', 'friday of the last week of 2021')
+  const dec = spacetime('2024-12-31', 'UTC') // tuesday, 2025-W01-2
+  t.equal(dec.weekYear(2024).format('iso-short'), '2024-01-02', 'back into week 1 of 2024')
+  t.equal(dec.weekYear(2024).weekYear(), 2024, 'getter agrees')
+  t.end()
+})
+
+test('usWeekYear setter', (t) => {
+  const s = spacetime('2017-04-03 15:45:30', 'UTC') // monday, us week 14
+  t.equal(s.usWeekYear(2020).format('{iso-short} {time-24}'), '2020-03-30 15:45', 'same week and weekday, time kept')
+  t.equal(s.usWeekYear(2020).usWeek(), 14, 'us week kept')
+  t.equal(s.usWeekYear(2020).day(), 1, 'weekday kept')
+  const dec = spacetime('2028-12-31', 'UTC') // sunday, us week 1 of 2029
+  t.equal(dec.usWeekYear(2030).format('iso-short'), '2029-12-30', 'sunday of us week 1, 2030')
+  t.equal(dec.usWeekYear(2030).usWeekYear(), 2030, 'getter agrees')
+  const w53 = spacetime('2028-12-30', 'UTC') // saturday, us week 53 of 2028
+  t.equal(w53.usWeekYear(2029).format('iso-short'), '2029-12-29', 'week 53 clamps to the last week of a short year')
+  t.equal(w53.usWeekYear(2029).usWeekYear(), 2029, 'stays in 2029')
+  t.end()
+})
+
+test('week-year setters round-trip', (t) => {
+  let s = spacetime('1950-01-02 09:30', 'UTC')
+  const end = spacetime('2070-12-31', 'UTC')
+  let bad = 0
+  while (s.isBefore(end)) {
+    if (s.weekYear(s.weekYear()).epoch !== s.epoch || s.usWeekYear(s.usWeekYear()).epoch !== s.epoch) {
+      bad += 1
+    }
+    // moving a year away and back lands on the same day, unless week 53 was clamped
+    const next = s.weekYear(s.weekYear() + 1)
+    if (next.week() !== s.week() && s.week() !== 53) {
+      bad += 1
+    }
+    if (next.weekYear() !== s.weekYear() + 1 || next.day() !== s.day()) {
+      bad += 1
+    }
+    s = s.add(1, 'day')
+  }
+  t.equal(bad, 0, 'setters are stable 1950-2070')
+  t.end()
+})

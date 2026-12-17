@@ -25,3 +25,14 @@ test('temporal week-year formats', (t) => {
   t.equal(s.unixFmt('gggg'), '2021', 'gggg')
   t.end()
 })
+
+test('temporal week-year setters', (t) => {
+  const s = spacetime('2017-04-03 15:45:30', 'UTC')
+  t.equal(s.weekYear(2020).format('{iso-week-date} {time-24}'), '2020-W14-1 15:45', 'weekYear setter')
+  t.equal(spacetime('2021-01-01', 'UTC').weekYear(2021).format('iso-short'), '2021-12-31', 'week 53 clamps to 52')
+  t.equal(spacetime('2024-12-31', 'UTC').weekYear(2024).format('iso-short'), '2024-01-02', 'back into week 1')
+  t.equal(s.usWeekYear(2020).format('{iso-short} {time-24}'), '2020-03-30 15:45', 'usWeekYear setter')
+  t.equal(spacetime('2028-12-31', 'UTC').usWeekYear(2030).format('iso-short'), '2029-12-30', 'us week 1 sunday')
+  t.equal(spacetime('2028-12-30', 'UTC').usWeekYear(2029).format('iso-short'), '2029-12-29', 'us week 53 clamps')
+  t.end()
+})

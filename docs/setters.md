@@ -21,6 +21,9 @@ s.time() // '2:30pm' (original unchanged)
 Most unit setters keep the fields they do not name, so `hour(5)` preserves the
 minutes. `week()`, `usWeek()`, and `quarter()` instead move to the first day of
 that period at midnight.
+`weekYear(n)` and `usWeekYear(n)` behave like `year(n)` but keep the week number and
+weekday instead of the month and date, so `s.weekYear(2020)` from Monday of week 14
+lands on Monday of week 14 in 2020.
 
 `set(input, timezone?)` parses a new input. Its second argument is a timezone
 string, **not** a direction boolean. For an existing date, use `goto(tz)` or

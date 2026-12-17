@@ -2,6 +2,8 @@ import {
   dayOfYear as _dayOfYear,
   week as setWeek,
   usWeek as setUsWeek,
+  weekYear as setWeekYear,
+  usWeekYear as setUsWeekYear,
   month as _month,
   year as _year,
   fwdBkwd
@@ -62,7 +64,10 @@ const methods = {
   } as GetSet<number, number | string>,
 
   // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
-  weekYear: function (this: Spacetime): number {
+  weekYear: function (this: Spacetime, num?: number | string) {
+    if (num !== undefined) {
+      return setWeekYear(this.clone(), Number(num))
+    }
     const week = this.week()
     const month = this.month()
     if (week >= 52 && month === 0) {
@@ -72,14 +77,17 @@ const methods = {
       return this.year() + 1
     }
     return this.year()
-  },
+  } as GetSet<number, number | string>,
   // US week-year: late december can already be week 1 of next year
-  usWeekYear: function (this: Spacetime): number {
+  usWeekYear: function (this: Spacetime, num?: number | string) {
+    if (num !== undefined) {
+      return setUsWeekYear(this.clone(), Number(num))
+    }
     if (this.usWeek() === 1 && this.month() === 11) {
       return this.year() + 1
     }
     return this.year()
-  },
+  } as GetSet<number, number | string>,
 
   // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
   week: function (this: Spacetime, num?: number | string, goFwd?: boolean) {

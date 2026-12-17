@@ -221,8 +221,12 @@ export interface Spacetime {
 
   /** get the ISO-8601 week-year that .week() belongs to. It differs from .year() for up to three days at each end of the year */
   weekYear(): number
+  /** move to the same ISO week and weekday in another week-year. A 53rd week becomes the 52nd when that year has no week 53 */
+  weekYear(value: number | string): Spacetime
   /** get the US-style week-year that .usWeek() belongs to. The last days of December can belong to the next year */
   usWeekYear(): number
+  /** move to the same US week and weekday in another week-year */
+  usWeekYear(value: number | string): Spacetime
 
   /** alias of second() */
   seconds(): number

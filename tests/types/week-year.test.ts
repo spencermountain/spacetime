@@ -10,5 +10,7 @@ test('weekYear getter types', (t: test.Test) => {
   const str: string = obj.format('iso-week-date')
   t.equal(str, '2020-W53-5', "format('iso-week-date') is a string")
   t.equal(obj.format('week-year'), '2020', "format('week-year') alias")
+  t.equal(typeof obj.weekYear(2022).epoch, 'number', '.weekYear(value) returns a Spacetime')
+  t.equal(typeof obj.usWeekYear(2022).epoch, 'number', '.usWeekYear(value) returns a Spacetime')
   t.end()
 })

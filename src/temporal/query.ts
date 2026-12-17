@@ -106,7 +106,18 @@ const query = {
     return result
   } as ClockMethod,
   // ISO week-year: the year .week() belongs to
-  weekYear: function (this: Spacetime): number {
+  weekYear: function (this: Spacetime, value?: number | string) {
+    if (value !== undefined) {
+      // the same iso week and weekday in another week-year - a short year turns week 53 into 52
+      const year = Number(value)
+      const dow = this._with({ year, month: 1, day: 1 }).day() || 7
+      const start = dow > 4 ? 8 - dow : 1 - dow // monday of week 1, as days after jan 1st
+      let s = this._with({ year, month: 1, day: 1 }).add(start + (this.week() - 1) * 7 + (this.day() || 7) - 1, 'day')
+      if (s.weekYear() > year) {
+        s = s.subtract(1, 'week')
+      }
+      return s
+    }
     const week = this.week()
     if (week >= 52 && this.month() === 0) {
       return this.year() - 1
@@ -115,14 +126,23 @@ const query = {
       return this.year() + 1
     }
     return this.year()
-  },
+  } as ClockMethod,
   // US week-year: late december can already be week 1 of next year
-  usWeekYear: function (this: Spacetime): number {
+  usWeekYear: function (this: Spacetime, value?: number | string) {
+    if (value !== undefined) {
+      const year = Number(value)
+      const jan1 = this._with({ year, month: 1, day: 1 })
+      let s = jan1.add((this.usWeek() - 1) * 7 + this.day() - jan1.day(), 'day')
+      if (s.usWeekYear() > year) {
+        s = s.subtract(1, 'week')
+      }
+      return s
+    }
     if (this.usWeek() === 1 && this.month() === 11) {
       return this.year() + 1
     }
     return this.year()
-  },
+  } as ClockMethod,
   weekStart(value?: number | string) {
     if (typeof value === 'string') {
       const name = value.trim().toLowerCase()

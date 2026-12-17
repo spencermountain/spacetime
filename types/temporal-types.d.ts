@@ -100,7 +100,9 @@ export interface Spacetime {
   usWeek(): number
   usWeek(value: number, forward?: boolean): Spacetime
   weekYear(): number
+  weekYear(value: number | string): Spacetime
   usWeekYear(): number
+  usWeekYear(value: number | string): Spacetime
   weekStart(value: FieldValue): Spacetime
   quarter(): number
   quarter(value: FieldValue): Spacetime

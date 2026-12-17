@@ -3267,6 +3267,39 @@ const dayOfYear = function(s, n, goFwd) {
   }
   return current.epoch;
 };
+const fromJan1 = (s, target, offset) => {
+  const d = /* @__PURE__ */ new Date(0);
+  d.setUTCFullYear(target, 0, 1 + offset);
+  s = s.date(1);
+  s = s.year(d.getUTCFullYear());
+  s = s.month(d.getUTCMonth());
+  s = s.date(d.getUTCDate());
+  return s;
+};
+const jan1Day = (target) => {
+  const d = /* @__PURE__ */ new Date(0);
+  d.setUTCFullYear(target, 0, 1);
+  return d.getUTCDay();
+};
+const weekYear = (s, target) => {
+  const dow = jan1Day(target) || 7;
+  let start = 1 - dow;
+  if (dow > 4) {
+    start += 7;
+  }
+  s = fromJan1(s, target, start + (s.week() - 1) * 7 + ((s.day() || 7) - 1));
+  if (s.weekYear() > target) {
+    s = s.subtract(1, "week");
+  }
+  return s;
+};
+const usWeekYear = (s, target) => {
+  s = fromJan1(s, target, (s.usWeek() - 1) * 7 + s.day() - jan1Day(target));
+  if (s.usWeekYear() > target) {
+    s = s.subtract(1, "week");
+  }
+  return s;
+};
 
 let morning = "am";
 let evening = "pm";
@@ -3565,7 +3598,10 @@ const methods$4 = {
     return sum;
   },
   // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
-  weekYear: function() {
+  weekYear: function(num) {
+    if (num !== void 0) {
+      return weekYear(this.clone(), Number(num));
+    }
     const week = this.week();
     const month = this.month();
     if (week >= 52 && month === 0) {
@@ -3577,7 +3613,10 @@ const methods$4 = {
     return this.year();
   },
   // US week-year: late december can already be week 1 of next year
-  usWeekYear: function() {
+  usWeekYear: function(num) {
+    if (num !== void 0) {
+      return usWeekYear(this.clone(), Number(num));
+    }
     if (this.usWeek() === 1 && this.month() === 11) {
       return this.year() + 1;
     }

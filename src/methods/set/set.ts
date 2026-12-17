@@ -291,8 +291,48 @@ const dayOfYear = function (s: Spacetime, n: number | string, goFwd?: boolean): 
   return current.epoch
 }
 
+// walk to the day `offset` days after jan 1st of `year`, keeping the time of day
+const fromJan1 = (s: Spacetime, target: number, offset: number): Spacetime => {
+  const d = new Date(0)
+  d.setUTCFullYear(target, 0, 1 + offset)
+  s = s.date(1) // avoid month-length clamping on the way
+  s = s.year(d.getUTCFullYear())
+  s = s.month(d.getUTCMonth())
+  s = s.date(d.getUTCDate())
+  return s
+}
+const jan1Day = (target: number): number => {
+  const d = new Date(0)
+  d.setUTCFullYear(target, 0, 1)
+  return d.getUTCDay()
+}
+// the same iso week and weekday in another week-year. A 53rd week becomes the 52nd when that year is short
+const weekYear = (s: Spacetime, target: number): Spacetime => {
+  const dow = jan1Day(target) || 7
+  // monday of week 1 - jan 1st is in week 1 when it falls mon-thu
+  let start = 1 - dow
+  if (dow > 4) {
+    start += 7
+  }
+  s = fromJan1(s, target, start + (s.week() - 1) * 7 + ((s.day() || 7) - 1))
+  if (s.weekYear() > target) {
+    s = s.subtract(1, 'week')
+  }
+  return s
+}
+// the same us week and weekday in another week-year
+const usWeekYear = (s: Spacetime, target: number): Spacetime => {
+  s = fromJan1(s, target, (s.usWeek() - 1) * 7 + s.day() - jan1Day(target))
+  if (s.usWeekYear() > target) {
+    s = s.subtract(1, 'week')
+  }
+  return s
+}
+
 export {
   milliseconds,
+  weekYear,
+  usWeekYear,
   seconds,
   minutes,
   hours,
