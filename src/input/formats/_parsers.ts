@@ -115,4 +115,12 @@ const parseTz = function (str: string): string {
   return str
 }
 
-export { parseTime, parseYear, parseMonth, validate, parseTz, clampDate, fromWeekDate }
+// a time that ends in 'gmt' - like Date.toUTCString() gives - is at a zero offset
+const gmtOffset = (time: string = ''): string | undefined => {
+  if (/gmt$/i.test(time.trim())) {
+    return '+00:00'
+  }
+  return undefined
+}
+
+export { parseTime, parseYear, parseMonth, validate, parseTz, clampDate, fromWeekDate, gmtOffset }

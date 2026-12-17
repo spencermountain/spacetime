@@ -1,5 +1,5 @@
 import { toCardinal } from '../../fns.ts'
-import { validate, parseYear, parseMonth, type Parser } from './_parsers.ts'
+import { validate, parseYear, parseMonth, gmtOffset, type Parser } from './_parsers.ts'
 
 // =====
 //  d-m-y
@@ -32,7 +32,7 @@ const parsers: Parser[] = [
       if (validate(parts) === false) {
         return null
       }
-      return { parts, time: m[4] || '' }
+      return { parts, time: m[4] || '', offset: gmtOffset(m[4]) }
     }
   },
   // 01-jan-2020
