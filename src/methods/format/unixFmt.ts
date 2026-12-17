@@ -1,4 +1,5 @@
 import { formatTimezone, zeroPad as pad, ordinal } from '../../fns.ts'
+import { dayPeriod, presets } from './_unixPresets.ts'
 import type { Spacetime } from '../../types/index.ts'
 //parse this insane unix-time-templating thing, from the 19th century
 //http://unicode.org/reports/tr35/tr35-25.html#Date_Format_Patterns
@@ -30,6 +31,13 @@ const gmtOffset = (s: Spacetime, long: boolean): string => {
   return 'GMT' + str[0] + hours + minutes
 }
 
+const eraName = (s: Spacetime): string => {
+  if (s.era() === 'AD') {
+    return 'Anno Domini'
+  }
+  return 'Before Christ'
+}
+
 const yearWidth = (s: Spacetime, n: number): string => {
   const year = s.year()
   return (year < 0 ? '-' : '') + pad(Math.abs(year), n)
@@ -40,7 +48,8 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   G: (s: Spacetime) => s.era(),
   GG: (s: Spacetime) => s.era(),
   GGG: (s: Spacetime) => s.era(),
-  GGGG: (s: Spacetime) => (s.era() === 'AD' ? 'Anno Domini' : 'Before Christ'),
+  GGGG: (s: Spacetime) => eraName(s),
+  GGGGG: (s: Spacetime) => s.era()[0],
   //year
   y: (s: Spacetime) => s.year(),
   yy: (s: Spacetime) => {
@@ -50,13 +59,14 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   yyy: (s: Spacetime) => yearWidth(s, 3),
   yyyy: (s: Spacetime) => yearWidth(s, 4),
   yyyyy: (s: Spacetime) => yearWidth(s, 5),
-  // u: (s) => {},//extended non-gregorian years
+  yyyyyy: (s: Spacetime) => yearWidth(s, 6),
 
   //quarter
   Q: (s: Spacetime) => s.quarter(),
   QQ: (s: Spacetime) => s.quarter(),
   QQQ: (s: Spacetime) => 'Q' + s.quarter(),
   QQQQ: (s: Spacetime) => ordinal(s.quarter()) + ' quarter',
+  QQQQQ: (s: Spacetime) => s.quarter(),
 
   //month
   M: (s: Spacetime) => s.month() + 1,
@@ -71,16 +81,24 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   //iso week
   W: (s: Spacetime) => s.week(),
   WW: (s: Spacetime) => pad(s.week()),
+  // date-fns calls the iso week I, luxon calls the local week n
+  I: (s: Spacetime) => s.week(),
+  II: (s: Spacetime) => pad(s.week()),
+  n: (s: Spacetime) => s.usWeek(),
+  nn: (s: Spacetime) => pad(s.usWeek()),
 
   //date of month
   d: (s: Spacetime) => s.date(),
   dd: (s: Spacetime) => pad(s.date()),
+  // moment-style weekday names
+  ddd: (s: Spacetime) => s.format('day-short'),
+  dddd: (s: Spacetime) => s.format('day'),
   //date of year
   D: (s: Spacetime) => s.dayOfYear(),
   DD: (s: Spacetime) => pad(s.dayOfYear()),
   DDD: (s: Spacetime) => pad(s.dayOfYear(), 3),
+  DDDD: (s: Spacetime) => pad(s.dayOfYear(), 3),
 
-  // F: (s) => {},//date of week in month
   // g: (s) => {},//modified julian day
 
   //day
@@ -96,12 +114,20 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   eeee: (s: Spacetime) => s.format('day'),
   eeeee: (s: Spacetime) => s.format('day')[0],
   eeeeee: (s: Spacetime) => s.format('day').slice(0, 2),
+  // iso weekday number, monday is 1 and sunday is 7 - ii is left out, as luxon uses it for the week-year
+  i: (s: Spacetime) => s.day() || 7,
+  iii: (s: Spacetime) => s.format('day-short'),
+  iiii: (s: Spacetime) => s.format('day'),
+  iiiii: (s: Spacetime) => s.format('day')[0],
+  iiiiii: (s: Spacetime) => s.format('day').slice(0, 2),
 
   //am/pm
   a: (s: Spacetime) => s.ampm().toUpperCase(),
   aa: (s: Spacetime) => s.ampm().toUpperCase(),
   aaa: (s: Spacetime) => s.ampm().toUpperCase(),
   aaaa: (s: Spacetime) => s.ampm().toUpperCase(),
+  aaaaa: (s: Spacetime) => s.ampm()[0],
+  // day periods - 'noon', 'midnight', or 'in the afternoon'
 
   //hour
   h: (s: Spacetime) => s.h12(),
@@ -145,6 +171,11 @@ const mapping: Record<string, (s: Spacetime) => string | number> = {
   XXX: (s: Spacetime) => isoOffset(s, ':', true),
   xx: (s: Spacetime) => isoOffset(s, '', false),
   xxx: (s: Spacetime) => isoOffset(s, ':', false),
+  // offsets with seconds are the same as without
+  XXXX: (s: Spacetime) => isoOffset(s, '', true),
+  XXXXX: (s: Spacetime) => isoOffset(s, ':', true),
+  xxxx: (s: Spacetime) => isoOffset(s, '', false),
+  xxxxx: (s: Spacetime) => isoOffset(s, ':', false),
   //localized gmt offset
   O: (s: Spacetime) => gmtOffset(s, false),
   OOOO: (s: Spacetime) => gmtOffset(s, true)
@@ -159,12 +190,26 @@ const addAlias = (char: string, to: string, n: number): void => {
     toName += to
   }
 }
-addAlias('q', 'Q', 4)
+addAlias('q', 'Q', 5)
+addAlias('N', 'G', 5) // moment era
 addAlias('L', 'M', 5)
-addAlias('Y', 'y', 4)
+addAlias('Y', 'y', 6)
 addAlias('c', 'e', 6)
 addAlias('v', 'z', 4)
 addAlias('V', 'Z', 4)
+// day periods, b and B, in every width
+for (let i = 1; i <= 4; i += 1) {
+  mapping['b'.repeat(i)] = (s: Spacetime) => dayPeriod(s, false)
+  mapping['B'.repeat(i)] = (s: Spacetime) => dayPeriod(s, true)
+}
+// longer fractions of a second
+for (let i = 5; i <= 9; i += 1) {
+  mapping['S'.repeat(i)] = (s: Spacetime) => fraction(s, i)
+}
+// localized presets from date-fns (P, p) and luxon (f, F)
+Object.keys(presets).forEach((k) => {
+  mapping[k] = (s: Spacetime) => presets[k](s, unixFmt)
+})
 
 // support unix-style escaping with ' character
 const escapeChars = function (arr: string[]): string[] {
@@ -217,6 +262,13 @@ const combineRepeated = function (arr: string[]): string[] {
     }
     return str
   })
+  // date-fns joins a 'P' date and a 'p' time, like 'PPpp', into one preset
+  for (let i = 0; i < arr.length - 1; i += 1) {
+    if (/^P+$/.test(arr[i]) && /^p+$/.test(arr[i + 1])) {
+      arr[i] += arr[i + 1]
+      arr.splice(i + 1, 1)
+    }
+  }
   return arr
 }
 

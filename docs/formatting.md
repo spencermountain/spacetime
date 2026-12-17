@@ -113,67 +113,130 @@ falls back to `iso-short`. Create the date with `{ silent: false }` to log a war
 ## `unixFmt(pattern)` — all supported Unicode-style tokens
 
 This is a separate token system from `format()`, using the same `s` defined above.
-Tokens are case-sensitive. The list includes every supported token and alias;
-other Moment or Unicode tokens may not be supported. `""` means an empty string.
+Tokens are case-sensitive, and repeating a letter usually widens or pads it. The
+tables list every supported token and alias; other letters print literally, so
+quote literal text with single quotes to be safe. `""` means an empty string.
 
-| Token    | Example            | Aliases                                       | Notes                                           |
-| -------- | ------------------ | --------------------------------------------- | ----------------------------------------------- |
-| `G`      | `AD`               | `GG`, `GGG`                                   | era                                             |
-| `GGGG`   | `Anno Domini`      |                                               | full era name                                   |
-| `y`      | `2017`             | `Y`, `yyy`, `YYY`, `yyyy`, `YYYY`             | year                                            |
-| `yy`     | `17`               | `YY`                                          | two-digit year                                  |
-| `yyyyy`  | `02017`            |                                               | year with a leading zero                        |
-| `Q`      | `2`                | `q`, `QQ`, `qq`                               | quarter number                                  |
-| `QQQ`    | `Q2`               | `qqq`                                         | short quarter                                   |
-| `QQQQ`   | `2nd quarter`      | `qqqq`                                        | long quarter                                    |
-| `M`      | `4`                | `L`                                           | one-based month                                 |
-| `MM`     | `04`               | `LL`                                          | padded one-based month                          |
-| `MMM`    | `Apr`              | `LLL`                                         | short month name                                |
-| `MMMM`   | `April`            | `LLLL`                                        | full month name                                 |
-| `MMMMM`  | `A`                | `LLLLL`                                       | first letter of month                           |
-| `w`      | `14`               |                                               | US-style week of the year, like moment          |
-| `ww`     | `14`               |                                               | padded US-style week of the year                |
-| `W`      | `14`               |                                               | ISO-8601 week of the year                       |
-| `WW`     | `14`               |                                               | padded ISO-8601 week of the year                |
-| `d`      | `3`                |                                               | day of the month                                |
-| `dd`     | `03`               |                                               | padded day of the month                         |
-| `D`      | `93`               |                                               | day of the year                                 |
-| `DD`     | `93`               |                                               | day of the year, at least two digits            |
-| `DDD`    | `093`              |                                               | day of the year, three digits                   |
-| `E`      | `Mon`              | `EE`, `EEE`, `eee`, `ccc`                     | short weekday name                              |
-| `EEEE`   | `Monday`           | `eeee`, `cccc`                                | full weekday name                               |
-| `EEEEE`  | `M`                | `eeeee`, `ccccc`                              | first letter of weekday                         |
-| `EEEEEE` | `Mo`               | `eeeeee`, `cccccc`                            | two-letter weekday                              |
-| `e`      | `1`                | `c`, `ee`, `cc`                               | weekday number (Sunday = 0)                     |
-| `a`      | `PM`               | `aa`, `aaa`, `aaaa`                           | AM/PM                                           |
-| `h`      | `5`                |                                               | 12-hour clock (1-12)                            |
-| `hh`     | `05`               |                                               | padded 12-hour clock                            |
-| `H`      | `17`               |                                               | 24-hour clock (0-23)                            |
-| `HH`     | `17`               |                                               | padded 24-hour clock                            |
-| `K`      | `5`                |                                               | 12-hour clock from zero (0-11)                  |
-| `KK`     | `05`               |                                               | padded 12-hour clock from zero                  |
-| `k`      | `17`               |                                               | 24-hour clock from one (1-24, midnight is 24)   |
-| `kk`     | `17`               |                                               | padded 24-hour clock from one                   |
-| `m`      | `1`                |                                               | minute                                          |
-| `mm`     | `01`               |                                               | padded minute                                   |
-| `s`      | `0`                |                                               | second                                          |
-| `ss`     | `00`               |                                               | padded second                                   |
-| `S`      | `0`                |                                               | tenths of a second                              |
-| `SS`     | `00`               |                                               | hundredths of a second                          |
-| `SSS`    | `000`              |                                               | milliseconds, three digits                      |
-| `SSSS`   | `0000`             |                                               | milliseconds, padded with a trailing zero       |
-| `A`      | `61260000`         |                                               | elapsed milliseconds since the start of the day |
-| `z`      | `America/New_York` | `v`, `zz`, `vv`, `zzz`, `vvv`, `zzzz`, `vvvv` | timezone name                                   |
-| `Z`      | `-0400`            | `V`, `ZZ`, `VV`, `ZZZ`, `VVV`                 | UTC offset without colon                        |
-| `ZZZZ`   | `-04:00`           | `VVVV`                                        | UTC offset with colon                           |
-| `X`      | `1491253260`       |                                               | epoch in seconds, like moment                   |
-| `x`      | `1491253260000`    |                                               | epoch in milliseconds, like moment              |
-| `XX`     | `-0400`            |                                               | ISO offset without colon; `Z` for UTC           |
-| `XXX`    | `-04:00`           |                                               | ISO offset with colon; `Z` for UTC              |
-| `xx`     | `-0400`            |                                               | ISO offset without colon; `+0000` for UTC       |
-| `xxx`    | `-04:00`           |                                               | ISO offset with colon; `+00:00` for UTC         |
-| `O`      | `GMT-4`            |                                               | short GMT offset; `GMT` for UTC                 |
-| `OOOO`   | `GMT-04:00`        |                                               | long GMT offset; `GMT` for UTC                  |
+### Era and year
+
+| Token | Example | Aliases | Notes |
+| --- | --- | --- | --- |
+| `G` | `AD` | `GG`, `GGG`, `N`, `NN`, `NNN` | era |
+| `GGGG` | `Anno Domini` | `NNNN` | full era name |
+| `GGGGG` | `A` | `NNNNN` | first letter of era |
+| `y` | `2017` | `Y`, `yyy`, `YYY`, `yyyy`, `YYYY` | year |
+| `yy` | `17` | `YY` | two-digit year |
+| `yyyyy` | `02017` | `YYYYY` | year, five digits |
+| `yyyyyy` | `002017` | `YYYYYY` | year, six digits |
+
+### Quarter and month
+
+| Token | Example | Aliases | Notes |
+| --- | --- | --- | --- |
+| `Q` | `2` | `q`, `QQ`, `qq` | quarter number |
+| `QQQ` | `Q2` | `qqq` | short quarter |
+| `QQQQ` | `2nd quarter` | `qqqq` | long quarter |
+| `QQQQQ` | `2` | `qqqqq` | narrow quarter |
+| `M` | `4` | `L` | one-based month |
+| `MM` | `04` | `LL` | padded one-based month |
+| `MMM` | `Apr` | `LLL` | short month name |
+| `MMMM` | `April` | `LLLL` | full month name |
+| `MMMMM` | `A` | `LLLLL` | first letter of month |
+
+### Week and day
+
+| Token | Example | Aliases | Notes |
+| --- | --- | --- | --- |
+| `w` | `14` | `n` | US-style week of the year, like moment's `w` and Luxon's `n` |
+| `ww` | `14` | `nn` | padded US-style week of the year |
+| `W` | `14` | `I` | ISO-8601 week of the year, like date-fns' `I` |
+| `WW` | `14` | `II` | padded ISO-8601 week of the year |
+| `d` | `3` |  | day of the month |
+| `dd` | `03` |  | padded day of the month |
+| `D` | `93` |  | day of the year |
+| `DD` | `93` |  | day of the year, at least two digits |
+| `DDD` | `093` | `DDDD` | day of the year, three digits |
+
+### Weekday
+
+| Token | Example | Aliases | Notes |
+| --- | --- | --- | --- |
+| `E` | `Mon` | `EE`, `EEE`, `eee`, `ccc`, `iii`, `ddd` | short weekday name |
+| `EEEE` | `Monday` | `eeee`, `cccc`, `iiii`, `dddd` | full weekday name |
+| `EEEEE` | `M` | `eeeee`, `ccccc`, `iiiii` | first letter of weekday |
+| `EEEEEE` | `Mo` | `eeeeee`, `cccccc`, `iiiiii` | two-letter weekday |
+| `e` | `1` | `c`, `ee`, `cc` | weekday number, Sunday is 0 |
+| `i` | `1` |  | ISO weekday number, Monday is 1 and Sunday is 7. `ii` is not supported |
+
+### Hour, minute, and second
+
+| Token | Example | Aliases | Notes |
+| --- | --- | --- | --- |
+| `a` | `PM` | `aa`, `aaa`, `aaaa` | AM/PM |
+| `aaaaa` | `p` |  | first letter of am/pm |
+| `b` | `PM` | `bb`, `bbb`, `bbbb` | AM/PM, or `noon` and `midnight` on the hour |
+| `B` | `in the evening` | `BB`, `BBB`, `BBBB` | `at night` before 4, `in the morning`, `in the afternoon` from 12, `in the evening` from 17, or `noon` and `midnight` on the hour |
+| `h` | `5` |  | 12-hour clock (1-12) |
+| `hh` | `05` |  | padded 12-hour clock |
+| `H` | `17` |  | 24-hour clock (0-23) |
+| `HH` | `17` |  | padded 24-hour clock |
+| `K` | `5` |  | 12-hour clock from zero (0-11) |
+| `KK` | `05` |  | padded 12-hour clock from zero |
+| `k` | `17` |  | 24-hour clock from one (1-24, midnight is 24) |
+| `kk` | `17` |  | padded 24-hour clock from one |
+| `m` | `1` |  | minute |
+| `mm` | `01` |  | padded minute |
+| `s` | `0` |  | second |
+| `ss` | `00` |  | padded second |
+| `S` | `0` |  | tenths of a second |
+| `SS` | `00` |  | hundredths of a second |
+| `SSS` | `000` |  | milliseconds, three digits |
+| `SSSS` | `0000` | up to nine `S` | milliseconds, padded with trailing zeros |
+| `A` | `61260000` |  | elapsed milliseconds since the start of the day |
+
+### Timezone and offset
+
+| Token | Example | Aliases | Notes |
+| --- | --- | --- | --- |
+| `z` | `America/New_York` | `v`, `zz`, `vv`, `zzz`, `vvv`, `zzzz`, `vvvv` | timezone name |
+| `Z` | `-0400` | `V`, `ZZ`, `VV`, `ZZZ`, `VVV` | UTC offset without colon |
+| `ZZZZ` | `-04:00` | `VVVV` | UTC offset with colon |
+| `XX` | `-0400` | `XXXX` | ISO offset without colon; `Z` for UTC |
+| `XXX` | `-04:00` | `XXXXX` | ISO offset with colon; `Z` for UTC |
+| `xx` | `-0400` | `xxxx` | ISO offset without colon; `+0000` for UTC |
+| `xxx` | `-04:00` | `xxxxx` | ISO offset with colon; `+00:00` for UTC |
+| `O` | `GMT-4` |  | short GMT offset; `GMT` for UTC |
+| `OOOO` | `GMT-04:00` |  | long GMT offset; `GMT` for UTC |
+
+### Epoch
+
+| Token | Example | Aliases | Notes |
+| --- | --- | --- | --- |
+| `X` | `1491253260` |  | epoch in seconds, like moment |
+| `x` | `1491253260000` |  | epoch in milliseconds, like moment |
+
+### Presets
+
+These reproduce the English presets of date-fns (`P`, `p`) and Luxon (`f`, `F`), so a
+pattern copied from either library keeps working. A `P` date followed directly by a
+`p` time is joined the way date-fns joins them.
+
+| Token | Example | Notes |
+| --- | --- | --- |
+| `P` | `04/03/2017` | date-fns short date |
+| `PP` | `Apr 3, 2017` | date-fns medium date |
+| `PPP` | `April 3rd, 2017` | date-fns long date |
+| `PPPP` | `Monday, April 3rd, 2017` | date-fns full date |
+| `p` | `5:01 PM` | date-fns short time |
+| `pp` | `5:01:00 PM` | date-fns medium time |
+| `ppp` | `5:01:00 PM GMT-4` | date-fns long time |
+| `pppp` | `5:01:00 PM GMT-04:00` | date-fns full time |
+| `Pp`, `PPpp`, `PPPppp`, `PPPPpppp` | `Apr 3, 2017, 5:01:00 PM` | date and time together; `PPP` and `PPPP` join with ` at ` |
+| `f` | `4/3/2017, 5:01 PM` | Luxon short date-time |
+| `ff` | `Apr 3, 2017, 5:01 PM` | Luxon medium date-time |
+| `fff` | `April 3, 2017 at 5:01 PM EDT` | Luxon full date-time |
+| `ffff` | `Monday, April 3, 2017 at 5:01 PM EDT` | Luxon huge date-time; Luxon prints the long zone name here |
+| `F`, `FF`, `FFF`, `FFFF` | `4/3/2017, 5:01:00 PM` | the same, with seconds |
 
 Combine tokens into a pattern, and quote literal text with single quotes.
 Use `''` for a literal apostrophe, inside or outside quoted text.
@@ -211,14 +274,14 @@ These unix-style templating-shorthands are not as stable as one would hope, and 
 ### Coming from moment
 
 `unixFmt` follows the Unicode pattern letters, which moment only loosely resembles.
-These letters are the same in both: `YYYY`, `YY`, `MM`, `MMM`, `MMMM`, `H`, `h`, `m`, `s`,
-`S`, `SSS`, `k`, `e`, `Q`, `w`, `W`, `X`, `x`, `ZZ`. These differ, and will not warn:
+These letters are the same in both: `YYYY`, `YY`, `MM`, `MMM`, `MMMM`, `ddd`, `dddd`, `DDDD`,
+`H`, `h`, `m`, `s`, `S`, `SSS`, `k`, `e`, `Q`, `w`, `W`, `X`, `x`, `ZZ`, `N`. These differ, and will not warn:
 
 | moment              | means in moment         | means in spacetime                                  | use instead                    |
 | ------------------- | ----------------------- | --------------------------------------------------- | ------------------------------ |
 | `D`, `DD`           | day of month            | day of year                                         | `d`, `dd`                      |
 | `d`                 | weekday number          | day of month                                        | `e`                            |
-| `dd`, `ddd`, `dddd` | weekday name            | `dd` is the padded date; the others print literally | `EEEEEE`, `EEE`, `EEEE`        |
+| `dd`                | two-letter weekday, `Mo` | padded day of month                                 | `EEEEEE`                       |
 | `Do`                | ordinal date, `3rd`     | not supported                                       | `s.format('{date-ordinal}')`   |
 | `E`                 | ISO weekday number, 1-7 | short weekday name                                  | `e` (0-6, Sunday first)        |
 | `a`                 | `pm`                    | `PM`                                                | `s.format('{ampm}')`           |
@@ -232,7 +295,8 @@ These letters are the same in both: `YYYY`, `YY`, `MM`, `MMM`, `MMMM`, `H`, `h`,
 ### Coming from date-fns
 
 date-fns uses the Unicode letters too, so most patterns work unchanged: `G`, `y`, `Q`,
-`q`, `M`, `L`, `w`, `d`, `D`, `E`, `a`, `h`, `H`, `K`, `k`, `m`, `s`, `S`, `SSS`, `O`.
+`q`, `M`, `L`, `w`, `I`, `d`, `D`, `E`, `i`, `a`, `b`, `B`, `h`, `H`, `K`, `k`, `m`, `s`, `S`, `SSS`,
+`O`, `P`, `p`, `GGGGG`, `QQQQQ`, `aaaaa`.
 These differ, and will not warn:
 
 | date-fns       | means in date-fns                            | means in spacetime      | use instead                    |
@@ -241,23 +305,20 @@ These differ, and will not warn:
 | `x`            | ISO offset, `-04`                            | epoch in milliseconds   | `xx` or `xxx`                  |
 | `t`            | epoch in seconds                             | prints literally        | `X`                            |
 | `T`            | epoch in milliseconds                        | prints literally        | `x`                            |
-| `I`, `II`      | ISO week                                     | prints literally        | `W`, `WW`                      |
-| `i`            | ISO weekday number, 1-7                      | prints literally        | `e` (0-6, Sunday first)        |
+| `ii`           | padded ISO weekday                           | prints literally        | `i`, which is not padded       |
 | `e`, `c`       | local weekday number, 1-7                    | 0-6, Sunday first       | subtract one                   |
 | `R`            | ISO week-year                                | prints literally        | not supported                  |
 | `Y`            | local week-year                              | calendar year, like `y` | not supported                  |
 | `u`            | extended year                                | prints literally        | `y`                            |
 | `do`, `Mo`     | ordinals, `3rd`, `4th`                       | `3o`, `4o`              | `s.format('{date-ordinal}')`   |
 | `aaa`, `aaaa`  | `pm`, `p.m.`                                 | `PM`                    | `s.format('{ampm}')`           |
-| `b`, `B`       | day periods, `noon`, `in the afternoon`      | prints literally        | `a`                            |
-| `P`, `p`, `Pp` | localized date and time presets              | prints literally        | `s.format('nice')` and friends |
 | `z`, `zzzz`    | abbreviation, `EDT`, long name (date-fns-tz) | IANA name               | `s.format('{timezone-short}')` |
 
 ### Coming from Luxon
 
 Luxon has its own letters, closer to Unicode than moment. These are the same in both:
-`y`, `yy`, `M`, `L`, `MMM`, `MMMM`, `d`, `dd`, `h`, `H`, `m`, `s`, `SSS`, `a`, `q`, `W`,
-`WW`, `X`, `x`, `z`, `ZZZ`, `G`. These differ, and will not warn:
+`y`, `yy`, `yyyyyy`, `M`, `L`, `MMM`, `MMMM`, `d`, `dd`, `h`, `H`, `m`, `s`, `SSS`, `a`, `q`, `W`,
+`WW`, `n`, `X`, `x`, `z`, `ZZZ`, `G`, `GGGGG`, `f`, `F`. These differ, and will not warn:
 
 | Luxon                    | means in Luxon                       | means in spacetime                                                 | use instead                            |
 | ------------------------ | ------------------------------------ | ------------------------------------------------------------------ | -------------------------------------- |
@@ -265,13 +326,12 @@ Luxon has its own letters, closer to Unicode than moment. These are the same in 
 | `u`, `uu`, `uuu`         | fractional seconds                   | prints literally                                                   | `SSS`, `SS`, `S`                       |
 | `E`, `c`                 | weekday number, 1-7, Monday first    | `E` is the short name; `c` is 0-6, Sunday first                    | `e`                                    |
 | `o`, `ooo`               | day of year                          | prints literally                                                   | `D`, `DDD`                             |
-| `n`, `nn`                | local week                           | prints literally                                                   | `w`, `ww`                              |
 | `kk`, `kkkk`             | ISO week-year                        | `kk` is the padded 24-hour clock from one; `kkkk` prints literally | not supported                          |
 | `ii`                     | local week-year                      | prints literally                                                   | not supported                          |
 | `Z`                      | narrow offset, `-4`                  | `-0400`                                                            | `O` for `GMT-4`                        |
 | `ZZ`                     | `-04:00`                             | `-0400`                                                            | `ZZZZ` or `XXX`                        |
 | `ZZZZ`                   | abbreviation, `EDT`                  | `-04:00`                                                           | `s.format('{timezone-short}')`         |
 | `ZZZZZ`                  | long zone name                       | prints literally                                                   | not supported                          |
-| `GG`, `GGGGG`            | `Anno Domini`, `A`                   | `GG` is `AD`; `GGGGG` prints literally                             | `GGGG` for the full name               |
+| `GG`                     | `Anno Domini`                        | `AD`                                                               | `GGGG`                                 |
 | `D`, `DD`, `DDD`, `DDDD` | localized date presets               | day of year                                                        | `s.format('nice')` and friends         |
-| `t`, `T`, `f`, `F`       | localized time and date-time presets | prints literally                                                   | `s.format('time')`, `s.format('nice')` |
+| `t`, `T`                 | localized time presets               | prints literally                                                   | `p`, or `s.format('time')`           |

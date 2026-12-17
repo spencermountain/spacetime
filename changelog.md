@@ -22,6 +22,11 @@ This project follows semVer, where:
 - **[new]** - formats `iso-week`, `iso-week-pad`, `week`, `week-pad`, `us-week`, `us-week-pad`, `time-24-pad`
 - **[change]** - unixFmt `w`/`ww` now print the US week (`.usWeek()`) instead of the ISO week - differs on Sundays and in early January
 - **[new]** - unixFmt `W`/`WW` for the ISO week, `X`/`x` for the epoch in seconds/milliseconds (like moment), `XX`/`XXX`/`xx`/`xxx` for ISO offsets, `O`/`OOOO` for GMT offsets
+- **[new]** - unixFmt aliases from other libraries
+- - `ddd`/`dddd` and `N` from moment,
+- - `I`, `i`, `b`/`B` day periods and `P`/`p` presets from date-fns,
+- - `n` and `f`/`F` presets from Luxon,
+- - `GGGGG`/`QQQQQ`/`aaaaa`, six-digit years, offsets with seconds, and up to nine `S`
 - **[change]** - unixFmt `QQQ`/`QQQQ` print `Q2`/`2nd quarter` instead of `2`; new `MMMMM` and `EEEEEE` widths
 - **[new]** - `.format()` warns on an unknown token when created with `{ silent: false }`
 - **[fix]** - `Format` type lists every token, and `.dayOfYear()` is typed as a number

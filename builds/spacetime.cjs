@@ -1659,6 +1659,56 @@ const printFormat = (s, str = "", overrides) => {
   return s.format("iso-short");
 };
 
+const dayPeriod = (s, flexible) => {
+  const hour = s.hour();
+  if (s.minute() === 0) {
+    if (hour === 12) {
+      return "noon";
+    }
+    if (hour === 0) {
+      return "midnight";
+    }
+  }
+  if (flexible === false) {
+    return s.ampm().toUpperCase();
+  }
+  if (hour >= 17) {
+    return "in the evening";
+  }
+  if (hour >= 12) {
+    return "in the afternoon";
+  }
+  if (hour >= 4) {
+    return "in the morning";
+  }
+  return "at night";
+};
+const pattern = (str) => (s, fmt) => fmt(s, str);
+const ordinalDate = (prefix) => (s, fmt) => fmt(s, prefix) + ordinal(s.date()) + ", " + s.year();
+const zoneAbbr = (str) => (s, fmt) => fmt(s, str) + " " + s.format("{timezone-short}");
+const joins = [", ", ", ", " at ", " at "];
+const join = (date, time, i) => (s, fmt) => date(s, fmt) + joins[i] + time(s, fmt);
+const dateFns = {
+  dates: [pattern("MM/dd/yyyy"), pattern("MMM d, yyyy"), ordinalDate("MMMM "), ordinalDate("EEEE, MMMM ")],
+  times: [pattern("h:mm a"), pattern("h:mm:ss a"), pattern("h:mm:ss a O"), pattern("h:mm:ss a OOOO")]
+};
+const luxon = {
+  dates: [pattern("M/d/yyyy"), pattern("MMM d, yyyy"), pattern("MMMM d, yyyy"), pattern("EEEE, MMMM d, yyyy")],
+  times: [pattern("h:mm a"), pattern("h:mm a"), zoneAbbr("h:mm a"), zoneAbbr("h:mm a")],
+  seconds: [pattern("h:mm:ss a"), pattern("h:mm:ss a"), zoneAbbr("h:mm:ss a"), zoneAbbr("h:mm:ss a")]
+};
+const presets = {};
+for (let i = 0; i < 4; i += 1) {
+  const P = "P".repeat(i + 1);
+  presets[P] = dateFns.dates[i];
+  presets["p".repeat(i + 1)] = dateFns.times[i];
+  for (let o = 0; o < 4; o += 1) {
+    presets[P + "p".repeat(o + 1)] = join(dateFns.dates[i], dateFns.times[o], i);
+  }
+  presets["f".repeat(i + 1)] = join(luxon.dates[i], luxon.times[i], i);
+  presets["F".repeat(i + 1)] = join(luxon.dates[i], luxon.seconds[i], i);
+}
+
 const fraction = (s, n) => {
   return zeroPad(s.millisecond(), 3).padEnd(n, "0").slice(0, n);
 };
@@ -1682,6 +1732,12 @@ const gmtOffset = (s, long) => {
   const minutes = str.slice(4) === "00" ? "" : str.slice(3);
   return "GMT" + str[0] + hours + minutes;
 };
+const eraName = (s) => {
+  if (s.era() === "AD") {
+    return "Anno Domini";
+  }
+  return "Before Christ";
+};
 const yearWidth = (s, n) => {
   const year = s.year();
   return (year < 0 ? "-" : "") + zeroPad(Math.abs(year), n);
@@ -1690,7 +1746,8 @@ const mapping = {
   G: (s) => s.era(),
   GG: (s) => s.era(),
   GGG: (s) => s.era(),
-  GGGG: (s) => s.era() === "AD" ? "Anno Domini" : "Before Christ",
+  GGGG: (s) => eraName(s),
+  GGGGG: (s) => s.era()[0],
   //year
   y: (s) => s.year(),
   yy: (s) => {
@@ -1699,12 +1756,13 @@ const mapping = {
   yyy: (s) => yearWidth(s, 3),
   yyyy: (s) => yearWidth(s, 4),
   yyyyy: (s) => yearWidth(s, 5),
-  // u: (s) => {},//extended non-gregorian years
+  yyyyyy: (s) => yearWidth(s, 6),
   //quarter
   Q: (s) => s.quarter(),
   QQ: (s) => s.quarter(),
   QQQ: (s) => "Q" + s.quarter(),
   QQQQ: (s) => ordinal(s.quarter()) + " quarter",
+  QQQQQ: (s) => s.quarter(),
   //month
   M: (s) => s.month() + 1,
   MM: (s) => zeroPad(s.month() + 1),
@@ -1717,14 +1775,22 @@ const mapping = {
   //iso week
   W: (s) => s.week(),
   WW: (s) => zeroPad(s.week()),
+  // date-fns calls the iso week I, luxon calls the local week n
+  I: (s) => s.week(),
+  II: (s) => zeroPad(s.week()),
+  n: (s) => s.usWeek(),
+  nn: (s) => zeroPad(s.usWeek()),
   //date of month
   d: (s) => s.date(),
   dd: (s) => zeroPad(s.date()),
+  // moment-style weekday names
+  ddd: (s) => s.format("day-short"),
+  dddd: (s) => s.format("day"),
   //date of year
   D: (s) => s.dayOfYear(),
   DD: (s) => zeroPad(s.dayOfYear()),
   DDD: (s) => zeroPad(s.dayOfYear(), 3),
-  // F: (s) => {},//date of week in month
+  DDDD: (s) => zeroPad(s.dayOfYear(), 3),
   // g: (s) => {},//modified julian day
   //day
   E: (s) => s.format("day-short"),
@@ -1739,11 +1805,19 @@ const mapping = {
   eeee: (s) => s.format("day"),
   eeeee: (s) => s.format("day")[0],
   eeeeee: (s) => s.format("day").slice(0, 2),
+  // iso weekday number, monday is 1 and sunday is 7 - ii is left out, as luxon uses it for the week-year
+  i: (s) => s.day() || 7,
+  iii: (s) => s.format("day-short"),
+  iiii: (s) => s.format("day"),
+  iiiii: (s) => s.format("day")[0],
+  iiiiii: (s) => s.format("day").slice(0, 2),
   //am/pm
   a: (s) => s.ampm().toUpperCase(),
   aa: (s) => s.ampm().toUpperCase(),
   aaa: (s) => s.ampm().toUpperCase(),
   aaaa: (s) => s.ampm().toUpperCase(),
+  aaaaa: (s) => s.ampm()[0],
+  // day periods - 'noon', 'midnight', or 'in the afternoon'
   //hour
   h: (s) => s.h12(),
   hh: (s) => zeroPad(s.h12()),
@@ -1784,6 +1858,11 @@ const mapping = {
   XXX: (s) => isoOffset(s, ":", true),
   xx: (s) => isoOffset(s, "", false),
   xxx: (s) => isoOffset(s, ":", false),
+  // offsets with seconds are the same as without
+  XXXX: (s) => isoOffset(s, "", true),
+  XXXXX: (s) => isoOffset(s, ":", true),
+  xxxx: (s) => isoOffset(s, "", false),
+  xxxxx: (s) => isoOffset(s, ":", false),
   //localized gmt offset
   O: (s) => gmtOffset(s, false),
   OOOO: (s) => gmtOffset(s, true)
@@ -1797,12 +1876,23 @@ const addAlias = (char, to, n) => {
     toName += to;
   }
 };
-addAlias("q", "Q", 4);
+addAlias("q", "Q", 5);
+addAlias("N", "G", 5);
 addAlias("L", "M", 5);
-addAlias("Y", "y", 4);
+addAlias("Y", "y", 6);
 addAlias("c", "e", 6);
 addAlias("v", "z", 4);
 addAlias("V", "Z", 4);
+for (let i = 1; i <= 4; i += 1) {
+  mapping["b".repeat(i)] = (s) => dayPeriod(s, false);
+  mapping["B".repeat(i)] = (s) => dayPeriod(s, true);
+}
+for (let i = 5; i <= 9; i += 1) {
+  mapping["S".repeat(i)] = (s) => fraction(s, i);
+}
+Object.keys(presets).forEach((k) => {
+  mapping[k] = (s) => presets[k](s, unixFmt);
+});
 const escapeChars = function(arr) {
   for (let i = 0; i < arr.length; i += 1) {
     if (arr[i] === `'`) {
@@ -1848,6 +1938,12 @@ const combineRepeated = function(arr) {
     }
     return str;
   });
+  for (let i = 0; i < arr.length - 1; i += 1) {
+    if (/^P+$/.test(arr[i]) && /^p+$/.test(arr[i + 1])) {
+      arr[i] += arr[i + 1];
+      arr.splice(i + 1, 1);
+    }
+  }
   return arr;
 };
 const unixFmt = (s, str) => {
