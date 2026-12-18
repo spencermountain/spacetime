@@ -25,6 +25,7 @@ This project follows semVer, where:
 
 - **[new]** - formatting:
 - - **[new]** - formats `iso-week-year`, `us-week-year`, `iso-week-date` (`2017-W14-1`), and unixFmt `R`/`RRRR`/`kkkk` and `gg`/`gggg`/`ii` week-years
+- - **[new]** - unixFmt `t` time presets from Luxon, `u` extended year, and an `o` ordinal suffix after any number, so `do` is `3rd` and `Do` is `93rd`
 - - **[new]** - formats `iso-week`, `iso-week-pad`, `week`, `week-pad`, `us-week`, `us-week-pad`, `time-24-pad`
 - - **[new]** - unixFmt `W`/`WW` for the ISO week, `X`/`x` for the epoch in seconds/milliseconds (like moment), `XX`/`XXX`/`xx`/`xxx` for ISO offsets, `O`/`OOOO` for GMT offsets
 - - `ddd`/`dddd` and `N` from moment,

@@ -659,6 +659,12 @@ const parseTz = function(str) {
   str = str.replace(/[[\]]/g, "");
   return str;
 };
+const gmtOffset$1 = (time = "") => {
+  if (/gmt$/i.test(time.trim())) {
+    return "+00:00";
+  }
+  return void 0;
+};
 
 const getDefaults = () => ({
   year: (/* @__PURE__ */ new Date()).getFullYear(),
@@ -872,7 +878,7 @@ const parsers$4 = [
 const parsers$3 = [
   //mm/dd/yyyy or mm/dd/yy - "6/28/2019, 12:26:14 PM"
   {
-    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt))?$/i,
+    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt)?)?$/i,
     parse: (arr, s) => {
       let month = parseInt(arr[1], 10) - 1;
       let date = parseInt(arr[2], 10);
@@ -888,7 +894,7 @@ const parsers$3 = [
       if (validate$1(parts) === false) {
         return null;
       }
-      return { parts, time: arr[4] || "" };
+      return { parts, time: arr[4] || "", offset: gmtOffset$1(arr[4]) };
     }
   },
   //alt short format - "feb-25-2015"
@@ -919,7 +925,7 @@ const parsers$3 = [
       if (validate$1(parts) === false) {
         return null;
       }
-      return { parts, time: arr[4] || "" };
+      return { parts, time: arr[4] || "", offset: gmtOffset$1(arr[4]) };
     }
   },
   // 'Sun Mar 14 15:09:48 +0000 2021'
@@ -975,7 +981,7 @@ const parsers$2 = [
   },
   // "25 Mar 2015"
   {
-    reg: /^([0-9]{1,2})( [a-z]+)( [0-9]{4}| '[0-9]{2})? ?([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt))?$/i,
+    reg: /^([0-9]{1,2})( [a-z]+)( [0-9]{4}| '[0-9]{2})? ?([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt)?)?$/i,
     parse: (m, s) => {
       const parts = {
         year: parseYear(m[3], s._today),
@@ -985,7 +991,7 @@ const parsers$2 = [
       if (validate$1(parts) === false) {
         return null;
       }
-      return { parts, time: m[4] || "" };
+      return { parts, time: m[4] || "", offset: gmtOffset$1(m[4]) };
     }
   },
   // 01-jan-2020
@@ -1738,6 +1744,7 @@ const luxon = {
   times: [pattern("h:mm a"), pattern("h:mm a"), zoneAbbr("h:mm a"), zoneAbbr("h:mm a")],
   seconds: [pattern("h:mm:ss a"), pattern("h:mm:ss a"), zoneAbbr("h:mm:ss a"), zoneAbbr("h:mm:ss a")]
 };
+const luxonTimes = [pattern("h:mm a"), pattern("h:mm:ss a"), zoneAbbr("h:mm:ss a"), zoneAbbr("h:mm:ss a")];
 const presets = {};
 for (let i = 0; i < 4; i += 1) {
   const P = "P".repeat(i + 1);
@@ -1748,6 +1755,7 @@ for (let i = 0; i < 4; i += 1) {
   }
   presets["f".repeat(i + 1)] = join(luxon.dates[i], luxon.times[i], i);
   presets["F".repeat(i + 1)] = join(luxon.dates[i], luxon.seconds[i], i);
+  presets["t".repeat(i + 1)] = luxonTimes[i];
 }
 
 const fraction = (s, n) => {
@@ -1941,6 +1949,9 @@ for (let i = 1; i <= 4; i += 1) {
   mapping["b".repeat(i)] = (s) => dayPeriod(s, false);
   mapping["B".repeat(i)] = (s) => dayPeriod(s, true);
 }
+for (let i = 1; i <= 6; i += 1) {
+  mapping["u".repeat(i)] = (s) => yearWidth(s, i);
+}
 for (let i = 5; i <= 9; i += 1) {
   mapping["S".repeat(i)] = (s) => fraction(s, i);
 }
@@ -2001,7 +2012,14 @@ const unixFmt = (s, str) => {
   let arr = str.split("");
   arr = escapeChars(arr);
   arr = combineRepeated(arr);
-  return arr.reduce((txt, c) => {
+  return arr.reduce((txt, c, i) => {
+    if (c === "o" && i > 0 && mapping[arr[i - 1]] !== void 0) {
+      const prev = String(mapping[arr[i - 1]](s) ?? "");
+      const num = Number(prev);
+      if (prev !== "" && Number.isInteger(num)) {
+        return txt + ordinal(num).slice(String(num).length);
+      }
+    }
     if (mapping[c] !== void 0) {
       txt += mapping[c](s) ?? "";
     } else {

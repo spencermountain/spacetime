@@ -131,6 +131,7 @@ quote literal text with single quotes to be safe. `""` means an empty string.
 | `yy` | `17` | `YY` | two-digit year |
 | `yyyyy` | `02017` | `YYYYY` | year, five digits |
 | `yyyyyy` | `002017` | `YYYYYY` | year, six digits |
+| `u` | `2017` | `uu` to `uuuuuu` | extended year, the same as `y` here; padded to the number of letters but never truncated, like date-fns |
 | `R` | `2017` | `RR`, `RRR`, `RRRR`, `kkkk` | ISO week-year, the year `W` belongs to; padded to the number of letters but never truncated, like date-fns |
 | `gggg` | `2017` |  | US week-year, the year `w` belongs to, like moment |
 | `gg` | `17` | `ii` | two-digit US week-year |
@@ -221,6 +222,17 @@ quote literal text with single quotes to be safe. `""` means an empty string.
 | `X` | `1491253260` |  | epoch in seconds, like moment |
 | `x` | `1491253260000` |  | epoch in milliseconds, like moment |
 
+### Ordinals
+
+An `o` directly after a number adds its ordinal suffix, as in moment and date-fns.
+On its own, or after text, it prints literally.
+
+| Token | Example | Notes |
+| --- | --- | --- |
+| `do` | `3rd` | ordinal day of the month |
+| `Do` | `93rd` | ordinal day of the year, since `D` is the day of the year |
+| `Mo`, `Qo`, `wo`, `Wo`, `io`, `yo` | `4th`, `2nd`, `14th`, `14th`, `1st`, `2017th` | any number token works |
+
 ### Presets
 
 These reproduce the English presets of date-fns (`P`, `p`) and Luxon (`f`, `F`), so a
@@ -242,6 +254,9 @@ pattern copied from either library keeps working. A `P` date followed directly b
 | `ff` | `Apr 3, 2017, 5:01 PM` | Luxon medium date-time |
 | `fff` | `April 3, 2017 at 5:01 PM EDT` | Luxon full date-time |
 | `ffff` | `Monday, April 3, 2017 at 5:01 PM EDT` | Luxon huge date-time; Luxon prints the long zone name here |
+| `t` | `5:01 PM` | Luxon simple time |
+| `tt` | `5:01:00 PM` | Luxon time with seconds |
+| `ttt`, `tttt` | `5:01:00 PM EDT` | Luxon time with zone; Luxon prints the long zone name for `tttt` |
 | `F`, `FF`, `FFF`, `FFFF` | `4/3/2017, 5:01:00 PM` | the same, with seconds |
 
 Combine tokens into a pattern, and quote literal text with single quotes.
@@ -281,14 +296,14 @@ These unix-style templating-shorthands are not as stable as one would hope, and 
 
 `unixFmt` follows the Unicode pattern letters, which moment only loosely resembles.
 These letters are the same in both: `YYYY`, `YY`, `MM`, `MMM`, `MMMM`, `ddd`, `dddd`, `DDDD`,
-`H`, `h`, `m`, `s`, `S`, `SSS`, `k`, `e`, `Q`, `w`, `W`, `X`, `x`, `ZZ`, `N`, `gg`, `gggg`. These differ, and will not warn:
+`H`, `h`, `m`, `s`, `S`, `SSS`, `k`, `e`, `Q`, `w`, `W`, `X`, `x`, `ZZ`, `N`, `gg`, `gggg`, `Mo`, `Qo`, `wo`, `Wo`. These differ, and will not warn:
 
 | moment              | means in moment         | means in spacetime                                  | use instead                    |
 | ------------------- | ----------------------- | --------------------------------------------------- | ------------------------------ |
 | `D`, `DD`           | day of month            | day of year                                         | `d`, `dd`                      |
 | `d`                 | weekday number          | day of month                                        | `e`                            |
 | `dd`                | two-letter weekday, `Mo` | padded day of month                                 | `EEEEEE`                       |
-| `Do`                | ordinal date, `3rd`     | not supported                                       | `s.format('{date-ordinal}')`   |
+| `Do`                | ordinal date, `3rd`     | ordinal day of year, `93rd`                         | `do`                           |
 | `E`                 | ISO weekday number, 1-7 | short weekday name                                  | `e` (0-6, Sunday first)        |
 | `a`                 | `pm`                    | `PM`                                                | `s.format('{ampm}')`           |
 | `A`                 | `PM`                    | milliseconds since midnight                         | `a`                            |
@@ -301,20 +316,18 @@ These letters are the same in both: `YYYY`, `YY`, `MM`, `MMM`, `MMMM`, `ddd`, `d
 
 date-fns uses the Unicode letters too, so most patterns work unchanged: `G`, `y`, `Q`,
 `q`, `M`, `L`, `w`, `I`, `d`, `D`, `E`, `i`, `a`, `b`, `B`, `h`, `H`, `K`, `k`, `m`, `s`, `S`, `SSS`,
-`O`, `P`, `p`, `R`, `GGGGG`, `QQQQQ`, `aaaaa`.
+`O`, `P`, `p`, `R`, `u`, `GGGGG`, `QQQQQ`, `aaaaa`, and the `o` ordinal suffix as in `do`.
 These differ, and will not warn:
 
 | date-fns       | means in date-fns                            | means in spacetime      | use instead                    |
 | -------------- | -------------------------------------------- | ----------------------- | ------------------------------ |
 | `X`            | ISO offset, `-04`, `Z` for UTC               | epoch in seconds        | `XX` or `XXX`                  |
 | `x`            | ISO offset, `-04`                            | epoch in milliseconds   | `xx` or `xxx`                  |
-| `t`            | epoch in seconds                             | prints literally        | `X`                            |
+| `t`            | epoch in seconds                             | time preset, `5:01 PM`, as in Luxon | `X`                            |
 | `T`            | epoch in milliseconds                        | prints literally        | `x`                            |
 | `ii`           | padded ISO weekday                           | two-digit US week-year  | `i`, which is not padded       |
 | `e`, `c`       | local weekday number, 1-7                    | 0-6, Sunday first       | subtract one                   |
 | `Y`            | local week-year                              | calendar year, like `y` | not supported                  |
-| `u`            | extended year                                | prints literally        | `y`                            |
-| `do`, `Mo`     | ordinals, `3rd`, `4th`                       | `3o`, `4o`              | `s.format('{date-ordinal}')`   |
 | `aaa`, `aaaa`  | `pm`, `p.m.`                                 | `PM`                    | `s.format('{ampm}')`           |
 | `z`, `zzzz`    | abbreviation, `EDT`, long name (date-fns-tz) | IANA name               | `s.format('{timezone-short}')` |
 
@@ -322,19 +335,19 @@ These differ, and will not warn:
 
 Luxon has its own letters, closer to Unicode than moment. These are the same in both:
 `y`, `yy`, `yyyyyy`, `M`, `L`, `MMM`, `MMMM`, `d`, `dd`, `h`, `H`, `m`, `s`, `SSS`, `a`, `q`, `W`,
-`WW`, `n`, `kkkk`, `ii`, `X`, `x`, `z`, `ZZZ`, `G`, `GGGGG`, `f`, `F`. These differ, and will not warn:
+`WW`, `n`, `kkkk`, `ii`, `X`, `x`, `z`, `ZZZ`, `G`, `GGGGG`, `f`, `F`, `t`. These differ, and will not warn:
 
 | Luxon                    | means in Luxon                       | means in spacetime                                                 | use instead                            |
 | ------------------------ | ------------------------------------ | ------------------------------------------------------------------ | -------------------------------------- |
 | `S`                      | milliseconds, unpadded               | tenths of a second                                                 | `SSS`                                  |
-| `u`, `uu`, `uuu`         | fractional seconds                   | prints literally                                                   | `SSS`, `SS`, `S`                       |
+| `u`, `uu`, `uuu`         | fractional seconds                   | extended year, like `y`                                            | `SSS`, `SS`, `S`                       |
 | `E`, `c`                 | weekday number, 1-7, Monday first    | `E` is the short name; `c` is 0-6, Sunday first                    | `e`                                    |
-| `o`, `ooo`               | day of year                          | prints literally                                                   | `D`, `DDD`                             |
+| `o`, `ooo`               | day of year                          | an ordinal suffix after a number, otherwise literal                | `D`, `DDD`                             |
 | `kk`                     | two-digit ISO week-year              | padded 24-hour clock from one                                      | `RR`                                   |
 | `Z`                      | narrow offset, `-4`                  | `-0400`                                                            | `O` for `GMT-4`                        |
 | `ZZ`                     | `-04:00`                             | `-0400`                                                            | `ZZZZ` or `XXX`                        |
 | `ZZZZ`                   | abbreviation, `EDT`                  | `-04:00`                                                           | `s.format('{timezone-short}')`         |
 | `ZZZZZ`                  | long zone name                       | prints literally                                                   | not supported                          |
+| `T`, `TT`, `TTT`         | 24-hour time presets                 | prints literally, so unquoted ISO patterns like `yyyy-MM-ddTHH:mm` keep working | `HH:mm`, `HH:mm:ss`                    |
 | `GG`                     | `Anno Domini`                        | `AD`                                                               | `GGGG`                                 |
 | `D`, `DD`, `DDD`, `DDDD` | localized date presets               | day of year                                                        | `s.format('nice')` and friends         |
-| `t`, `T`                 | localized time presets               | prints literally                                                   | `p`, or `s.format('time')`           |

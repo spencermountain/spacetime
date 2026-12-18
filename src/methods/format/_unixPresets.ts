@@ -49,6 +49,8 @@ const luxon = {
   times: [pattern('h:mm a'), pattern('h:mm a'), zoneAbbr('h:mm a'), zoneAbbr('h:mm a')],
   seconds: [pattern('h:mm:ss a'), pattern('h:mm:ss a'), zoneAbbr('h:mm:ss a'), zoneAbbr('h:mm:ss a')]
 }
+// luxon 't' time presets - wider adds seconds, then the zone. ('T' is left alone: unquoted ISO patterns rely on it)
+const luxonTimes = [pattern('h:mm a'), pattern('h:mm:ss a'), zoneAbbr('h:mm:ss a'), zoneAbbr('h:mm:ss a')]
 
 const presets: Record<string, Part> = {}
 for (let i = 0; i < 4; i += 1) {
@@ -61,6 +63,7 @@ for (let i = 0; i < 4; i += 1) {
   }
   presets['f'.repeat(i + 1)] = join(luxon.dates[i], luxon.times[i], i)
   presets['F'.repeat(i + 1)] = join(luxon.dates[i], luxon.seconds[i], i)
+  presets['t'.repeat(i + 1)] = luxonTimes[i]
 }
 
 export { dayPeriod, presets }

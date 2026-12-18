@@ -216,6 +216,10 @@ for (let i = 1; i <= 4; i += 1) {
   mapping['b'.repeat(i)] = (s: Spacetime) => dayPeriod(s, false)
   mapping['B'.repeat(i)] = (s: Spacetime) => dayPeriod(s, true)
 }
+// u is the extended year, like y - but padded to the number of letters and never truncated
+for (let i = 1; i <= 6; i += 1) {
+  mapping['u'.repeat(i)] = (s: Spacetime) => yearWidth(s, i)
+}
 // longer fractions of a second
 for (let i = 5; i <= 9; i += 1) {
   mapping['S'.repeat(i)] = (s: Spacetime) => fraction(s, i)
@@ -288,7 +292,15 @@ const unixFmt = (s: Spacetime, str: string): string => {
   arr = escapeChars(arr)
   //combine 'yyyy' as string.
   arr = combineRepeated(arr)
-  return arr.reduce((txt, c) => {
+  return arr.reduce((txt, c, i) => {
+    // an 'o' right after a number adds its ordinal suffix, like moment and date-fns - 'do' is '3rd'
+    if (c === 'o' && i > 0 && mapping[arr[i - 1]] !== undefined) {
+      const prev = String(mapping[arr[i - 1]](s) ?? '')
+      const num = Number(prev)
+      if (prev !== '' && Number.isInteger(num)) {
+        return txt + ordinal(num).slice(String(num).length)
+      }
+    }
     if (mapping[c] !== undefined) {
       txt += mapping[c](s) ?? ''
     } else {
