@@ -10,6 +10,8 @@ export default [
       '**/scratch.js',
       '**/scratch.ts',
       '**/rollup.config.js',
+      // generated timezone boundary data
+      'plugins/geo/src/geojson/packed.js',
       'types/**',
       'tests/types/**'
     ]

@@ -1,4 +1,4 @@
-import data from './packed.json' with { type: 'json' }
+import data from './packed.js'
 import indexData from '../_lib.js'
 import unpack from './_lib.js'
 

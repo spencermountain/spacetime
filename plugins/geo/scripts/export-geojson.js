@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import unpack from '../src/geojson/_lib.js'
-let data = fs.readFileSync(new URL('../src/geojson/packed.json', import.meta.url), 'utf8')
-data = JSON.parse(data)
+import data from '../src/geojson/packed.js'
 const geojson = {
   type: 'FeatureCollection',
   features: []

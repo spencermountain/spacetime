@@ -34,7 +34,6 @@
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "catalog:",
-    "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "catalog:",
     "@rollup/plugin-terser": "catalog:",
     "@turf/simplify": "^7.4.0",
