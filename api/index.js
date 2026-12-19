@@ -167,7 +167,19 @@ export default {
       "out": "clone/String"
     },
     "week": {
-      "doc": "set or return the week-number of the year (1-52).",
+      "doc": "set or return the ISO-8601 week-number of the year (1-53). Weeks start on Monday, and week 1 contains January 4th.",
+      "out": "clone/Number"
+    },
+    "usWeek": {
+      "doc": "set or return the US-style week-number of the year (1-53), like moment. Weeks start on Sunday, and the week containing January 1st is week 1.",
+      "out": "clone/Number"
+    },
+    "weekYear": {
+      "doc": "set or return the ISO-8601 week-year that .week() belongs to, which differs from .year() for up to three days at each end of the year. The setter keeps the week and weekday",
+      "out": "clone/Number"
+    },
+    "usWeekYear": {
+      "doc": "set or return the US-style week-year that .usWeek() belongs to. The last days of December can belong to the next year. The setter keeps the week and weekday",
       "out": "clone/Number"
     },
     "quarter": {

@@ -1,6 +1,6 @@
 {
   "name": "spacetime",
-  "version": "7.19.0",
+  "version": "7.20.0",
   "description": "calculate time across timezones",
   "license": "Apache-2.0",
   "repository": "github:spencermountain/spacetime",
@@ -74,10 +74,10 @@
   ],
   "devDependencies": {
     "@rollup/plugin-terser": "catalog:",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/tape": "^5.8.1",
     "esbuild": "^0.28.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-redos": "^4.6.2",
     "eslint-plugin-regexp": "3.3.3",
     "rollup": "catalog:",
@@ -86,9 +86,9 @@
     "tap-dancer": "catalog:",
     "tape": "catalog:",
     "timekeeper": "2.3.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.76.0"
   },
   "unpkg": "builds/spacetime.min.js",
   "prettier": {
@@ -98,5 +98,5 @@
     "singleQuote": true,
     "printWidth": 100
   },
-  "packageManager": "pnpm@10.26.0"
+  "packageManager": "pnpm@12.30.1"
 }

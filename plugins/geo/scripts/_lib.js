@@ -38,4 +38,10 @@ const packCollection = (collection, previous, options) => {
   return combined
 }
 
-export { selectRelease, packCollection }
+// the packed data as a js module - unquoted keys where possible, so the unminified bundles stay small
+const toModule = (data) => {
+  const json = JSON.stringify(data, null, '\t').replace(/^(\t+)"([a-z_$][\w$]*)":/gim, '$1$2:')
+  return 'export default ' + json + '\n'
+}
+
+export { selectRelease, packCollection, toModule }

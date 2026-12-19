@@ -74,7 +74,9 @@ const arithmetic = {
       values.month = 1
       values.day = 1
       const size = { year: 1, decade: 10, century: 100, millennium: 1000 }[unit]
-      values.year = Math.trunc(s.year() / size) * size
+      // decades round down (-5 is in the -10s), like the main library; centuries keep its trunc
+      const round = unit === 'decade' ? Math.floor : Math.trunc
+      values.year = round(s.year() / size) * size
     } else if (unit !== 'day') {
       return s
     }

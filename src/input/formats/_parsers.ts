@@ -52,6 +52,27 @@ const validate = (obj: DateParts): boolean => {
   return false
 }
 
+// the calendar date of an iso week-date, like 2017-W14-1 → april 3rd 2017. null when the year has no such week
+const fromWeekDate = (year: number, week: number, weekday: number): DateParts | null => {
+  if (week < 1 || week > 53 || weekday < 1 || weekday > 7) {
+    return null
+  }
+  const jan1 = new Date(0)
+  jan1.setUTCFullYear(year, 0, 1)
+  const dow = jan1.getUTCDay()
+  // only years starting thursday, or wednesday in a leap year, have 53 weeks
+  if (week === 53 && dow !== 4 && (dow !== 3 || isLeapYear(year) === false)) {
+    return null
+  }
+  // week 1 holds jan 4th - walk back to its monday, then forward
+  const jan4 = new Date(0)
+  jan4.setUTCFullYear(year, 0, 4)
+  const monday = 4 - ((jan4.getUTCDay() || 7) - 1)
+  const d = new Date(0)
+  d.setUTCFullYear(year, 0, monday + (week - 1) * 7 + (weekday - 1))
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth(), date: d.getUTCDate() }
+}
+
 //shrink a too-big date to fit its month - eg. feb 29 → feb 28 in a non-leap year
 const clampDate = (obj: DateParts): number => {
   let max = monthLengths[obj.month] || 31
@@ -94,4 +115,12 @@ const parseTz = function (str: string): string {
   return str
 }
 
-export { parseTime, parseYear, parseMonth, validate, parseTz, clampDate }
+// a time that ends in 'gmt' - like Date.toUTCString() gives - is at a zero offset
+const gmtOffset = (time: string = ''): string | undefined => {
+  if (/gmt$/i.test(time.trim())) {
+    return '+00:00'
+  }
+  return undefined
+}
+
+export { parseTime, parseYear, parseMonth, validate, parseTz, clampDate, fromWeekDate, gmtOffset }

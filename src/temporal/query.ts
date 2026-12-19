@@ -82,6 +82,67 @@ const query = {
     }
     return result
   } as ClockMethod,
+  // US week number (1-53), like moment: weeks start sunday, and the week holding jan 1st is week 1 of that year
+  usWeek: function (this: Spacetime, value?: number | string, forward?: boolean) {
+    if (value === undefined) {
+      // if this week's saturday is in next year, the week already belongs to it
+      if (this.add(6 - this.day(), 'day').year() > this.year()) {
+        return 1
+      }
+      const jan1 = this._with({ month: 1, day: 1 })
+      return Math.floor((this.dayOfYear() - 1 + jan1.day()) / 7) + 1
+    }
+    const inYear = (year: number) => this._with({ year, month: 1, day: 1 })
+      .day(0, false).startOf('day').add(Number(value) - 1, 'week')
+    // late december can already be week 1 of next year - stay in that week
+    const skip = Number(value) === 1 && this.month() === 11 && this.usWeek() === 1 ? 1 : 0
+    const result = inYear(this.year() + skip)
+    if (forward === true && result.epoch < this.epoch) {
+      return inYear(this.year() + 1)
+    }
+    if (forward === false && result.epoch > this.epoch) {
+      return inYear(this.year() - 1)
+    }
+    return result
+  } as ClockMethod,
+  // ISO week-year: the year .week() belongs to
+  weekYear: function (this: Spacetime, value?: number | string) {
+    if (value !== undefined) {
+      // the same iso week and weekday in another week-year - a short year turns week 53 into 52
+      const year = Number(value)
+      const dow = this._with({ year, month: 1, day: 1 }).day() || 7
+      const start = dow > 4 ? 8 - dow : 1 - dow // monday of week 1, as days after jan 1st
+      let s = this._with({ year, month: 1, day: 1 }).add(start + (this.week() - 1) * 7 + (this.day() || 7) - 1, 'day')
+      if (s.weekYear() > year) {
+        s = s.subtract(1, 'week')
+      }
+      return s
+    }
+    const week = this.week()
+    if (week >= 52 && this.month() === 0) {
+      return this.year() - 1
+    }
+    if (week === 1 && this.month() === 11) {
+      return this.year() + 1
+    }
+    return this.year()
+  } as ClockMethod,
+  // US week-year: late december can already be week 1 of next year
+  usWeekYear: function (this: Spacetime, value?: number | string) {
+    if (value !== undefined) {
+      const year = Number(value)
+      const jan1 = this._with({ year, month: 1, day: 1 })
+      let s = jan1.add((this.usWeek() - 1) * 7 + this.day() - jan1.day(), 'day')
+      if (s.usWeekYear() > year) {
+        s = s.subtract(1, 'week')
+      }
+      return s
+    }
+    if (this.usWeek() === 1 && this.month() === 11) {
+      return this.year() + 1
+    }
+    return this.year()
+  } as ClockMethod,
   weekStart(value?: number | string) {
     if (typeof value === 'string') {
       const name = value.trim().toLowerCase()
@@ -102,7 +163,7 @@ const query = {
     value = Number(String(value).replace(/^q/i, ''))
     return this._with({ month: (value - 1) * 3 + 1, day: 1 }).startOf('day')
   } as ClockMethod,
-  decade(value?: number | string) { return value === undefined ? Math.trunc(this.year() / 10) * 10 : this.year(Number(value)) },
+  decade(value?: number | string) { return value === undefined ? Math.floor(this.year() / 10) * 10 : this.year(Number(value)) },
   century(value?: number | string) {
     if (value !== undefined) {
       return this.year((Number(value) - 1) * 100)

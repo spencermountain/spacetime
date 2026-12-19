@@ -34,11 +34,18 @@ test('first week', (t) => {
   t.end()
 })
 
-test('jan 1 is always first week', (t) => {
+test('jan 1 is first week when it falls mon-thu', (t) => {
   for (let year = 1950; year < 2070; year += 1) {
     const s = spacetime(`${year}-01-01`);
     t.equal(year, s.year(), year + ' year')
-    t.equal(s.week(), 1, year + ' week')
+    if (s.day() >= 1 && s.day() <= 4) {
+      t.equal(s.week(), 1, year + ' week')
+    } else {
+      // a fri/sat/sun jan 1st is in the last iso week of the previous year
+      const dec31 = spacetime(`${year - 1}-12-31`)
+      t.equal(s.week(), dec31.week(), year + ' week matches dec 31st')
+      t.ok(s.week() === 52 || s.week() === 53, year + ' week is 52 or 53')
+    }
   }
   t.end()
 })

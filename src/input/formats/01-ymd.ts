@@ -1,5 +1,5 @@
 import { toCardinal } from '../../fns.ts'
-import { validate, parseYear, parseMonth, parseTz, type Parser } from './_parsers.ts'
+import { validate, parseYear, parseMonth, parseTz, fromWeekDate, type Parser } from './_parsers.ts'
 
 // =====
 //  y-m-d
@@ -60,6 +60,18 @@ const parsers: Parser[] = [
         return null
       }
       return { parts, time: m[4] || '' }
+    }
+  }
+,
+  // iso week-date "2017-W14-1", "2017W141", or "2017-W14" for its monday - with an optional time
+  {
+    reg: /^([0-9]{4})-?W([0-9]{2})(?:-?([1-7]))?(?:[T ]([0-9.:]+)(Z|[+-][0-9:]+)?)?$/i,
+    parse: (m) => {
+      const parts = fromWeekDate(Number(m[1]), Number(m[2]), Number(m[3] || 1))
+      if (parts === null) {
+        return null
+      }
+      return { parts, time: m[4] || '', offset: m[5] }
     }
   }
 ]

@@ -25,6 +25,10 @@ const padYear = (num: number): string => {
 
 type Formatter = (s: Spacetime) => string | number | object
 
+// zero-padded iso pieces - '2017-03-08' and '19:45:28'
+const ymd = (s: Spacetime): string => `${s.format('iso-year')}-${zeroPad(s.month() + 1)}-${zeroPad(s.date())}`
+const hms = (s: Spacetime): string => `${zeroPad(s.h24())}:${zeroPad(s.minute())}:${zeroPad(s.second())}`
+
 const format: Record<string, Formatter> = {
   day: (s) => applyCaseFormat(s.dayName()),
   'day-short': (s) => applyCaseFormat(_short()[s.day()]),
@@ -32,9 +36,7 @@ const format: Record<string, Formatter> = {
   'day-ordinal': (s) => ordinal(s.day()),
   'day-pad': (s) => zeroPad(s.day()),
 
-  date: (s) => s.date(),
   'date-ordinal': (s) => ordinal(s.date()),
-  'date-pad': (s) => zeroPad(s.date()),
 
   month: (s) => applyCaseFormat(s.monthName()),
   'month-short': (s) => applyCaseFormat(short()[s.month()]),
@@ -59,6 +61,17 @@ const format: Record<string, Formatter> = {
     year = Math.abs(year)
     return year + ' BC'
   },
+  'iso-week-year': (s) => s.weekYear(),
+  'us-week-year': (s) => s.usWeekYear(),
+  // iso-8601 week date, like '2017-W14-1'
+  'iso-week-date': (s) => {
+    const year = s.weekYear()
+    let str = zeroPad(Math.abs(year), 4)
+    if (year < 0) {
+      str = '-' + str
+    }
+    return `${str}-W${zeroPad(s.week())}-${s.day() || 7}`
+  },
   'iso-year': (s) => {
     const year = s.year()
     if (year > 9999) {
@@ -76,16 +89,8 @@ const format: Record<string, Formatter> = {
 
   time: (s) => s.time(),
   'time-24': (s) => `${s.hour24()}:${zeroPad(s.minute())}`,
+  'time-24-pad': (s) => `${zeroPad(s.hour24())}:${zeroPad(s.minute())}`,
 
-  hour: (s) => s.hour12(),
-  'hour-pad': (s) => zeroPad(s.hour12()),
-  'hour-24': (s) => s.hour24(),
-  'hour-24-pad': (s) => zeroPad(s.hour24()),
-
-  minute: (s) => s.minute(),
-  'minute-pad': (s) => zeroPad(s.minute()),
-  second: (s) => s.second(),
-  'second-pad': (s) => zeroPad(s.second()),
   millisecond: (s) => s.millisecond(),
   'millisecond-pad': (s) => zeroPad(s.millisecond(), 3),
 
@@ -105,17 +110,7 @@ const format: Record<string, Formatter> = {
   'mm/dd': (s) => `${zeroPad(s.month() + 1)}/${zeroPad(s.date())}`, //mm/dd
 
   // ... https://en.wikipedia.org/wiki/ISO_8601 ;(((
-  iso: (s) => {
-    const year = s.format('iso-year')
-    const month = zeroPad(s.month() + 1) //1-based months
-    const date = zeroPad(s.date())
-    const hour = zeroPad(s.h24())
-    const minute = zeroPad(s.minute())
-    const second = zeroPad(s.second())
-    const ms = zeroPad(s.millisecond(), 3)
-    const offset = isoOffset(s)
-    return `${year}-${month}-${date}T${hour}:${minute}:${second}.${ms}${offset}` //2018-03-09T08:50:00.000-05:00
-  },
+  iso: (s) => `${ymd(s)}T${hms(s)}.${zeroPad(s.millisecond(), 3)}${isoOffset(s)}`, //2018-03-09T08:50:00.000-05:00
   'iso-short': (s) => {
     const month = zeroPad(s.month() + 1) //1-based months
     const date = zeroPad(s.date())
@@ -138,15 +133,7 @@ const format: Record<string, Formatter> = {
     return iso
   },
 
-  sql: (s) => {
-    const year = s.format('iso-year')
-    const month = zeroPad(s.month() + 1) //1-based months
-    const date = zeroPad(s.date())
-    const hour = zeroPad(s.h24())
-    const minute = zeroPad(s.minute())
-    const second = zeroPad(s.second())
-    return `${year}-${month}-${date} ${hour}:${minute}:${second}` //2017-03-08 19:45:28
-  },
+  sql: (s) => `${ymd(s)} ${hms(s)}`, //2017-03-08 19:45:28
 
   //i made these up
   nice: (s) => `${short()[s.month()]} ${ordinal(s.date())}, ${s.time()}`,
@@ -162,6 +149,19 @@ const format: Record<string, Formatter> = {
       s.date()
     )}, ${s.hour24()}:${zeroPad(s.minute())}`
 }
+// a number and its zero-padded form - 'date' and 'date-pad'
+const padded = (name: string, fn: (s: Spacetime) => number): void => {
+  format[name] = fn
+  format[name + '-pad'] = (s) => zeroPad(fn(s))
+}
+padded('date', (s) => s.date())
+padded('iso-week', (s) => s.week())
+padded('us-week', (s) => s.usWeek())
+padded('hour', (s) => s.hour12())
+padded('hour-24', (s) => s.hour24())
+padded('minute', (s) => s.minute())
+padded('second', (s) => s.second())
+
 //aliases
 const aliases: Record<string, string> = {
   'day-name': 'day',
@@ -177,6 +177,10 @@ const aliases: Record<string, string> = {
   'month-num': 'month-number',
   'month-iso': 'iso-month',
   'year-iso': 'iso-year',
+  week: 'iso-week',
+  'week-pad': 'iso-week-pad',
+  'week-year': 'iso-week-year',
+  'week-date': 'iso-week-date',
   'nice-short': 'nice',
   'nice-short-24': 'nice-24',
   mdy: 'numeric-us',
@@ -190,6 +194,13 @@ const aliases: Record<string, string> = {
   'day-nice': 'nice-day'
 }
 Object.keys(aliases).forEach((k) => (format[k] = format[aliases[k]]))
+
+// unknown tokens are quiet by default, like other spacetime warnings
+const warn = (s: Spacetime, key: string): void => {
+  if (s.silent === false) {
+    console.warn(`Spacetime: unknown format '${key}'`) // eslint-disable-line no-console
+  }
+}
 
 // (usually a string, but .format('json') returns an object)
 const printFormat = (s: Spacetime, str = '', overrides?: Record<string, Formatter>) => {
@@ -228,11 +239,14 @@ const printFormat = (s: Spacetime, str = '', overrides?: Record<string, Formatte
         }
         return out
       }
+      warn(s, fmt)
       return ''
     })
     return str
   }
-
+  if (str !== '') {
+    warn(s, str)
+  }
   return s.format('iso-short')
 }
 export default printFormat

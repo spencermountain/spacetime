@@ -1,5 +1,5 @@
 import { toCardinal } from '../../fns.ts'
-import { validate, parseYear, parseMonth, type Parser } from './_parsers.ts'
+import { validate, parseYear, parseMonth, gmtOffset, type Parser } from './_parsers.ts'
 
 // =====
 //  m-d-y
@@ -7,7 +7,7 @@ import { validate, parseYear, parseMonth, type Parser } from './_parsers.ts'
 const parsers: Parser[] = [
   //mm/dd/yyyy or mm/dd/yy - "6/28/2019, 12:26:14 PM"
   {
-    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt))?$/i,
+    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt)?)?$/i,
     parse: (arr, s) => {
       let month = parseInt(arr[1], 10) - 1
       let date = parseInt(arr[2], 10)
@@ -24,7 +24,7 @@ const parsers: Parser[] = [
       if (validate(parts) === false) {
         return null
       }
-      return { parts, time: arr[4] || '' }
+      return { parts, time: arr[4] || '', offset: gmtOffset(arr[4]) }
     }
   },
   //alt short format - "feb-25-2015"
@@ -56,7 +56,7 @@ const parsers: Parser[] = [
       if (validate(parts) === false) {
         return null
       }
-      return { parts, time: arr[4] || '' }
+      return { parts, time: arr[4] || '', offset: gmtOffset(arr[4]) }
     }
   },
   // 'Sun Mar 14 15:09:48 +0000 2021'

@@ -1,4 +1,4 @@
-/* spencermountain/spacetime 7.19.0 Apache-2.0 */
+/* spencermountain/spacetime 7.20.0 Apache-2.0 */
 'use strict';
 
 const isLeapYear = (year) => year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
@@ -78,14 +78,14 @@ const formatTimezone = (offset, delimiter = "") => {
   return `${sign}${hours}${delimiter}${minutes}`;
 };
 
-const warn = (s, message) => {
+const warn$1 = (s, message) => {
   if (s.silent === false) {
     console.warn(`Warn: ${message}`);
   }
 };
 const isoCalendar = (s, value) => {
   if (value.calendarId !== "iso8601") {
-    warn(s, `Temporal calendar "${value.calendarId}" converted to iso8601`);
+    warn$1(s, `Temporal calendar "${value.calendarId}" converted to iso8601`);
     return value.withCalendar("iso8601");
   }
   return value;
@@ -109,12 +109,12 @@ const parseTemporal = (s, input) => {
   if (input instanceof T.ZonedDateTime || input instanceof T.Instant) {
     const value = input instanceof T.ZonedDateTime ? isoCalendar(s, input) : input;
     if (value.epochNanoseconds % 1000000n !== 0n) {
-      warn(s, "Temporal sub-millisecond precision discarded; use spacetime/temporal to preserve it");
+      warn$1(s, "Temporal sub-millisecond precision discarded; use spacetime/temporal to preserve it");
     }
     s.epoch = value.epochMilliseconds;
     const native = value instanceof T.Instant ? value.toZonedDateTimeISO(temporalZone(s)) : value.withTimeZone(temporalZone(s));
     if (Math.round(s.offset() * 6e10) !== native.offsetNanoseconds) {
-      warn(s, "Spacetime timezone rules differ from Temporal at this instant; use spacetime/temporal for native wall-clock values");
+      warn$1(s, "Spacetime timezone rules differ from Temporal at this instant; use spacetime/temporal for native wall-clock values");
     }
     return s;
   }
@@ -122,7 +122,7 @@ const parseTemporal = (s, input) => {
     return parseTemporal(s, isoCalendar(s, input).toZonedDateTime(temporalZone(s)));
   }
   if (incomplete(input, T)) {
-    warn(s, "Temporal input requires a complete date; convert it to a PlainDateTime or ZonedDateTime first");
+    warn$1(s, "Temporal input requires a complete date; convert it to a PlainDateTime or ZonedDateTime first");
     s.epoch = null;
     return s;
   }
@@ -607,6 +607,23 @@ const validate$1 = (obj) => {
   }
   return false;
 };
+const fromWeekDate = (year, week, weekday) => {
+  if (week < 1 || week > 53 || weekday < 1 || weekday > 7) {
+    return null;
+  }
+  const jan1 = /* @__PURE__ */ new Date(0);
+  jan1.setUTCFullYear(year, 0, 1);
+  const dow = jan1.getUTCDay();
+  if (week === 53 && dow !== 4 && (dow !== 3 || isLeapYear(year) === false)) {
+    return null;
+  }
+  const jan4 = /* @__PURE__ */ new Date(0);
+  jan4.setUTCFullYear(year, 0, 4);
+  const monday = 4 - ((jan4.getUTCDay() || 7) - 1);
+  const d = /* @__PURE__ */ new Date(0);
+  d.setUTCFullYear(year, 0, monday + (week - 1) * 7 + (weekday - 1));
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth(), date: d.getUTCDate() };
+};
 const clampDate = (obj) => {
   let max = monthLengths[obj.month] || 31;
   if (obj.month === 1 && isLeapYear(obj.year)) {
@@ -641,6 +658,12 @@ const parseTz = function(str) {
   str = str.trim();
   str = str.replace(/[[\]]/g, "");
   return str;
+};
+const gmtOffset$1 = (time = "") => {
+  if (/gmt$/i.test(time.trim())) {
+    return "+00:00";
+  }
+  return void 0;
 };
 
 const getDefaults = () => ({
@@ -838,13 +861,24 @@ const parsers$4 = [
       }
       return { parts, time: m[4] || "" };
     }
+  },
+  // iso week-date "2017-W14-1", "2017W141", or "2017-W14" for its monday - with an optional time
+  {
+    reg: /^([0-9]{4})-?W([0-9]{2})(?:-?([1-7]))?(?:[T ]([0-9.:]+)(Z|[+-][0-9:]+)?)?$/i,
+    parse: (m) => {
+      const parts = fromWeekDate(Number(m[1]), Number(m[2]), Number(m[3] || 1));
+      if (parts === null) {
+        return null;
+      }
+      return { parts, time: m[4] || "", offset: m[5] };
+    }
   }
 ];
 
 const parsers$3 = [
   //mm/dd/yyyy or mm/dd/yy - "6/28/2019, 12:26:14 PM"
   {
-    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt))?$/i,
+    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt)?)?$/i,
     parse: (arr, s) => {
       let month = parseInt(arr[1], 10) - 1;
       let date = parseInt(arr[2], 10);
@@ -860,7 +894,7 @@ const parsers$3 = [
       if (validate$1(parts) === false) {
         return null;
       }
-      return { parts, time: arr[4] || "" };
+      return { parts, time: arr[4] || "", offset: gmtOffset$1(arr[4]) };
     }
   },
   //alt short format - "feb-25-2015"
@@ -891,7 +925,7 @@ const parsers$3 = [
       if (validate$1(parts) === false) {
         return null;
       }
-      return { parts, time: arr[4] || "" };
+      return { parts, time: arr[4] || "", offset: gmtOffset$1(arr[4]) };
     }
   },
   // 'Sun Mar 14 15:09:48 +0000 2021'
@@ -947,7 +981,7 @@ const parsers$2 = [
   },
   // "25 Mar 2015"
   {
-    reg: /^([0-9]{1,2})( [a-z]+)( [0-9]{4}| '[0-9]{2})? ?([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt))?$/i,
+    reg: /^([0-9]{1,2})( [a-z]+)( [0-9]{4}| '[0-9]{2})? ?([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt)?)?$/i,
     parse: (m, s) => {
       const parts = {
         year: parseYear(m[3], s._today),
@@ -957,7 +991,7 @@ const parsers$2 = [
       if (validate$1(parts) === false) {
         return null;
       }
-      return { parts, time: m[4] || "" };
+      return { parts, time: m[4] || "", offset: gmtOffset$1(m[4]) };
     }
   },
   // 01-jan-2020
@@ -1415,13 +1449,13 @@ function set$3(val) {
   titleCaseEnabled = val;
 }
 
-const isoOffset = (s) => {
+const isoOffset$1 = (s) => {
   const offset = s.timezone().current.offset;
   return !offset ? "Z" : formatTimezone(offset, ":");
 };
 
 const timezoneShort = (s) => {
-  const offset = isoOffset(s);
+  const offset = isoOffset$1(s);
   const fallback = offset === "Z" ? "UTC" : `UTC${offset}`;
   if (typeof Intl === "undefined" || typeof Intl.DateTimeFormat !== "function") {
     return fallback;
@@ -1452,15 +1486,15 @@ const padYear = (num) => {
     return "-" + zeroPad(num, 4);
   }
 };
+const ymd = (s) => `${s.format("iso-year")}-${zeroPad(s.month() + 1)}-${zeroPad(s.date())}`;
+const hms = (s) => `${zeroPad(s.h24())}:${zeroPad(s.minute())}:${zeroPad(s.second())}`;
 const format = {
   day: (s) => applyCaseFormat(s.dayName()),
   "day-short": (s) => applyCaseFormat(short()[s.day()]),
   "day-number": (s) => s.day(),
   "day-ordinal": (s) => ordinal(s.day()),
   "day-pad": (s) => zeroPad(s.day()),
-  date: (s) => s.date(),
   "date-ordinal": (s) => ordinal(s.date()),
-  "date-pad": (s) => zeroPad(s.date()),
   month: (s) => applyCaseFormat(s.monthName()),
   "month-short": (s) => applyCaseFormat(short$1()[s.month()]),
   "month-number": (s) => s.month(),
@@ -1484,6 +1518,17 @@ const format = {
     year = Math.abs(year);
     return year + " BC";
   },
+  "iso-week-year": (s) => s.weekYear(),
+  "us-week-year": (s) => s.usWeekYear(),
+  // iso-8601 week date, like '2017-W14-1'
+  "iso-week-date": (s) => {
+    const year = s.weekYear();
+    let str = zeroPad(Math.abs(year), 4);
+    if (year < 0) {
+      str = "-" + str;
+    }
+    return `${str}-W${zeroPad(s.week())}-${s.day() || 7}`;
+  },
   "iso-year": (s) => {
     const year = s.year();
     if (year > 9999) {
@@ -1499,14 +1544,7 @@ const format = {
   },
   time: (s) => s.time(),
   "time-24": (s) => `${s.hour24()}:${zeroPad(s.minute())}`,
-  hour: (s) => s.hour12(),
-  "hour-pad": (s) => zeroPad(s.hour12()),
-  "hour-24": (s) => s.hour24(),
-  "hour-24-pad": (s) => zeroPad(s.hour24()),
-  minute: (s) => s.minute(),
-  "minute-pad": (s) => zeroPad(s.minute()),
-  second: (s) => s.second(),
-  "second-pad": (s) => zeroPad(s.second()),
+  "time-24-pad": (s) => `${zeroPad(s.hour24())}:${zeroPad(s.minute())}`,
   millisecond: (s) => s.millisecond(),
   "millisecond-pad": (s) => zeroPad(s.millisecond(), 3),
   ampm: (s) => s.ampm(),
@@ -1517,7 +1555,7 @@ const format = {
   json: (s) => s.json(),
   timezone: (s) => s.timezone().name,
   "timezone-short": timezoneShort,
-  offset: (s) => isoOffset(s),
+  offset: (s) => isoOffset$1(s),
   numeric: (s) => `${s.year()}/${zeroPad(s.month() + 1)}/${zeroPad(s.date())}`,
   // yyyy/mm/dd
   "numeric-us": (s) => `${zeroPad(s.month() + 1)}/${zeroPad(s.date())}/${s.year()}`,
@@ -1527,17 +1565,8 @@ const format = {
   "mm/dd": (s) => `${zeroPad(s.month() + 1)}/${zeroPad(s.date())}`,
   //mm/dd
   // ... https://en.wikipedia.org/wiki/ISO_8601 ;(((
-  iso: (s) => {
-    const year = s.format("iso-year");
-    const month = zeroPad(s.month() + 1);
-    const date = zeroPad(s.date());
-    const hour = zeroPad(s.h24());
-    const minute = zeroPad(s.minute());
-    const second = zeroPad(s.second());
-    const ms = zeroPad(s.millisecond(), 3);
-    const offset = isoOffset(s);
-    return `${year}-${month}-${date}T${hour}:${minute}:${second}.${ms}${offset}`;
-  },
+  iso: (s) => `${ymd(s)}T${hms(s)}.${zeroPad(s.millisecond(), 3)}${isoOffset$1(s)}`,
+  //2018-03-09T08:50:00.000-05:00
   "iso-short": (s) => {
     const month = zeroPad(s.month() + 1);
     const date = zeroPad(s.date());
@@ -1548,7 +1577,7 @@ const format = {
     return new Date(s.epoch).toISOString();
   },
   "iso-full": (s) => {
-    const offset = isoOffset(s);
+    const offset = isoOffset$1(s);
     const ms = s.millisecond();
     const fraction = ms ? "." + String(ms / 1e3).slice(2) : "";
     let iso = s.format("iso").slice(0, -(offset.length + 4)) + fraction + offset;
@@ -1558,15 +1587,8 @@ const format = {
     }
     return iso;
   },
-  sql: (s) => {
-    const year = s.format("iso-year");
-    const month = zeroPad(s.month() + 1);
-    const date = zeroPad(s.date());
-    const hour = zeroPad(s.h24());
-    const minute = zeroPad(s.minute());
-    const second = zeroPad(s.second());
-    return `${year}-${month}-${date} ${hour}:${minute}:${second}`;
-  },
+  sql: (s) => `${ymd(s)} ${hms(s)}`,
+  //2017-03-08 19:45:28
   //i made these up
   nice: (s) => `${short$1()[s.month()]} ${ordinal(s.date())}, ${s.time()}`,
   "nice-24": (s) => `${short$1()[s.month()]} ${ordinal(s.date())}, ${s.hour24()}:${zeroPad(s.minute())}`,
@@ -1577,6 +1599,17 @@ const format = {
     s.date()
   )}, ${s.hour24()}:${zeroPad(s.minute())}`
 };
+const padded$1 = (name, fn) => {
+  format[name] = fn;
+  format[name + "-pad"] = (s) => zeroPad(fn(s));
+};
+padded$1("date", (s) => s.date());
+padded$1("iso-week", (s) => s.week());
+padded$1("us-week", (s) => s.usWeek());
+padded$1("hour", (s) => s.hour12());
+padded$1("hour-24", (s) => s.hour24());
+padded$1("minute", (s) => s.minute());
+padded$1("second", (s) => s.second());
 const aliases = {
   "day-name": "day",
   "month-name": "month",
@@ -1591,6 +1624,10 @@ const aliases = {
   "month-num": "month-number",
   "month-iso": "iso-month",
   "year-iso": "iso-year",
+  week: "iso-week",
+  "week-pad": "iso-week-pad",
+  "week-year": "iso-week-year",
+  "week-date": "iso-week-date",
   "nice-short": "nice",
   "nice-short-24": "nice-24",
   mdy: "numeric-us",
@@ -1604,6 +1641,11 @@ const aliases = {
   "day-nice": "nice-day"
 };
 Object.keys(aliases).forEach((k) => format[k] = format[aliases[k]]);
+const warn = (s, key) => {
+  if (s.silent === false) {
+    console.warn(`Spacetime: unknown format '${key}'`);
+  }
+};
 const printFormat = (s, str = "", overrides) => {
   if (s.isValid() !== true) {
     return "";
@@ -1636,120 +1678,210 @@ const printFormat = (s, str = "", overrides) => {
         }
         return out;
       }
+      warn(s, fmt);
       return "";
     });
     return str;
   }
+  if (str !== "") {
+    warn(s, str);
+  }
   return s.format("iso-short");
 };
+
+const dayPeriod = (s, flexible) => {
+  const hour = s.hour();
+  if (s.minute() === 0) {
+    if (hour === 12) {
+      return "noon";
+    }
+    if (hour === 0) {
+      return "midnight";
+    }
+  }
+  if (flexible === false) {
+    return s.ampm().toUpperCase();
+  }
+  if (hour >= 17) {
+    return "in the evening";
+  }
+  if (hour >= 12) {
+    return "in the afternoon";
+  }
+  if (hour >= 4) {
+    return "in the morning";
+  }
+  return "at night";
+};
+const pattern = (str) => (s, fmt) => fmt(s, str);
+const ordinalDate = (prefix) => (s, fmt) => fmt(s, prefix) + ordinal(s.date()) + ", " + s.year();
+const zoneAbbr = (str) => (s, fmt) => fmt(s, str) + " " + s.format("{timezone-short}");
+const joins = [", ", ", ", " at ", " at "];
+const join = (date, time, i) => (s, fmt) => date(s, fmt) + joins[i] + time(s, fmt);
+const dateFns = {
+  dates: [pattern("MM/dd/yyyy"), pattern("MMM d, yyyy"), ordinalDate("MMMM "), ordinalDate("EEEE, MMMM ")],
+  times: [pattern("h:mm a"), pattern("h:mm:ss a"), pattern("h:mm:ss a O"), pattern("h:mm:ss a OOOO")]
+};
+const luxon = {
+  dates: [pattern("M/d/yyyy"), pattern("MMM d, yyyy"), pattern("MMMM d, yyyy"), pattern("EEEE, MMMM d, yyyy")],
+  times: [pattern("h:mm a"), pattern("h:mm a"), zoneAbbr("h:mm a"), zoneAbbr("h:mm a")],
+  seconds: [pattern("h:mm:ss a"), pattern("h:mm:ss a"), zoneAbbr("h:mm:ss a"), zoneAbbr("h:mm:ss a")]
+};
+const luxonTimes = [pattern("h:mm a"), pattern("h:mm:ss a"), zoneAbbr("h:mm:ss a"), zoneAbbr("h:mm:ss a")];
+const presets = {};
+for (let i = 0; i < 4; i += 1) {
+  const P = "P".repeat(i + 1);
+  presets[P] = dateFns.dates[i];
+  presets["p".repeat(i + 1)] = dateFns.times[i];
+  for (let o = 0; o < 4; o += 1) {
+    presets[P + "p".repeat(o + 1)] = join(dateFns.dates[i], dateFns.times[o], i);
+  }
+  presets["f".repeat(i + 1)] = join(luxon.dates[i], luxon.times[i], i);
+  presets["F".repeat(i + 1)] = join(luxon.dates[i], luxon.seconds[i], i);
+  presets["t".repeat(i + 1)] = luxonTimes[i];
+}
 
 const fraction = (s, n) => {
   return zeroPad(s.millisecond(), 3).padEnd(n, "0").slice(0, n);
 };
-const yearWidth = (s, n) => {
-  const year = s.year();
-  return (year < 0 ? "-" : "") + zeroPad(Math.abs(year), n);
+const isoOffset = (s, delimiter, useZ) => {
+  const offset = s.timezone().current.offset;
+  if (useZ && !offset) {
+    return "Z";
+  }
+  return formatTimezone(offset, delimiter);
 };
+const gmtOffset = (s, long) => {
+  const offset = s.timezone().current.offset;
+  if (!offset) {
+    return "GMT";
+  }
+  if (long) {
+    return "GMT" + formatTimezone(offset, ":");
+  }
+  const str = formatTimezone(offset, ":");
+  const hours = String(Number(str.slice(1, 3)));
+  const minutes = str.slice(4) === "00" ? "" : str.slice(3);
+  return "GMT" + str[0] + hours + minutes;
+};
+const eraName = (s) => {
+  if (s.era() === "AD") {
+    return "Anno Domini";
+  }
+  return "Before Christ";
+};
+const signedPad = (year, n) => {
+  if (year < 0) {
+    return "-" + zeroPad(Math.abs(year), n);
+  }
+  return zeroPad(year, n);
+};
+const yearWidth = (s, n) => signedPad(s.year(), n);
 const mapping = {
-  G: (s) => s.era(),
-  GG: (s) => s.era(),
-  GGG: (s) => s.era(),
-  GGGG: (s) => s.era() === "AD" ? "Anno Domini" : "Before Christ",
+  GGGG: (s) => eraName(s),
+  GGGGG: (s) => s.era()[0],
   //year
   y: (s) => s.year(),
-  yy: (s) => {
-    return zeroPad(Math.abs(s.year()) % 100);
-  },
-  yyy: (s) => yearWidth(s, 3),
-  yyyy: (s) => yearWidth(s, 4),
-  yyyyy: (s) => yearWidth(s, 5),
-  // u: (s) => {},//extended non-gregorian years
+  yy: (s) => zeroPad(Math.abs(s.year()) % 100),
+  //last two digits
+  // us week-year, like moment gggg and luxon ii
+  gg: (s) => zeroPad(Math.abs(s.usWeekYear()) % 100),
+  gggg: (s) => s.usWeekYear(),
+  ii: (s) => zeroPad(Math.abs(s.usWeekYear()) % 100),
   //quarter
-  Q: (s) => s.quarter(),
-  QQ: (s) => s.quarter(),
-  QQQ: (s) => s.quarter(),
-  QQQQ: (s) => s.quarter(),
+  QQQ: (s) => "Q" + s.quarter(),
+  QQQQ: (s) => ordinal(s.quarter()) + " quarter",
   //month
-  M: (s) => s.month() + 1,
-  MM: (s) => zeroPad(s.month() + 1),
   MMM: (s) => s.format("month-short"),
   MMMM: (s) => s.format("month"),
-  //week
-  w: (s) => s.week(),
-  ww: (s) => zeroPad(s.week()),
-  //week of month
-  // W: (s) => s.week(),
-  //date of month
-  d: (s) => s.date(),
-  dd: (s) => zeroPad(s.date()),
-  //date of year
-  D: (s) => s.dayOfYear(),
-  DD: (s) => zeroPad(s.dayOfYear()),
-  DDD: (s) => zeroPad(s.dayOfYear(), 3),
-  // F: (s) => {},//date of week in month
-  // g: (s) => {},//modified julian day
-  //day
-  E: (s) => s.format("day-short"),
-  EE: (s) => s.format("day-short"),
-  EEE: (s) => s.format("day-short"),
-  EEEE: (s) => s.format("day"),
-  EEEEE: (s) => s.format("day")[0],
-  e: (s) => s.day(),
-  ee: (s) => s.day(),
-  eee: (s) => s.format("day-short"),
-  eeee: (s) => s.format("day"),
-  eeeee: (s) => s.format("day")[0],
+  MMMMM: (s) => s.format("month")[0],
+  // iso weekday number, monday is 1 and sunday is 7 - ii is the luxon week-year
+  i: (s) => s.day() || 7,
   //am/pm
-  a: (s) => s.ampm().toUpperCase(),
-  aa: (s) => s.ampm().toUpperCase(),
-  aaa: (s) => s.ampm().toUpperCase(),
-  aaaa: (s) => s.ampm().toUpperCase(),
-  //hour
-  h: (s) => s.h12(),
-  hh: (s) => zeroPad(s.h12()),
-  H: (s) => s.hour(),
-  HH: (s) => zeroPad(s.hour()),
-  //hour 1-24 (midnight is 24)
-  k: (s) => s.hour() || 24,
-  kk: (s) => zeroPad(s.hour() || 24),
-  //hour 0-11 (noon is 0)
-  K: (s) => s.hour() % 12,
-  KK: (s) => zeroPad(s.hour() % 12),
-  // j: (s) => {},//weird hour format
-  m: (s) => s.minute(),
-  mm: (s) => zeroPad(s.minute()),
-  s: (s) => s.second(),
-  ss: (s) => zeroPad(s.second()),
-  //fraction of a second, truncated to the number of letters
-  S: (s) => fraction(s, 1),
-  SS: (s) => fraction(s, 2),
-  SSS: (s) => fraction(s, 3),
-  SSSS: (s) => fraction(s, 4),
+  aaaaa: (s) => s.ampm()[0],
   //milliseconds in the day
   A: (s) => ((s.hour() * 60 + s.minute()) * 60 + s.second()) * 1e3 + s.millisecond(),
   //timezone
-  z: (s) => s.timezone().name,
-  zz: (s) => s.timezone().name,
-  zzz: (s) => s.timezone().name,
-  zzzz: (s) => s.timezone().name,
-  Z: (s) => formatTimezone(s.timezone().current.offset),
-  ZZ: (s) => formatTimezone(s.timezone().current.offset),
-  ZZZ: (s) => formatTimezone(s.timezone().current.offset),
-  ZZZZ: (s) => formatTimezone(s.timezone().current.offset, ":")
+  ZZZZ: (s) => formatTimezone(s.timezone().current.offset, ":"),
+  //single X and x are epochs, like moment
+  X: (s) => Math.floor(s.epoch / 1e3),
+  x: (s) => s.epoch,
+  //localized gmt offset
+  O: (s) => gmtOffset(s, false),
+  OOOO: (s) => gmtOffset(s, true)
 };
-const addAlias = (char, to, n) => {
-  let name = char;
-  let toName = to;
-  for (let i = 0; i < n; i += 1) {
-    mapping[name] = mapping[toName];
-    name += char;
-    toName += to;
+const same = (char, fn, from, to) => {
+  for (let i = from; i <= to; i += 1) {
+    mapping[char.repeat(i)] = fn;
   }
 };
-addAlias("q", "Q", 4);
-addAlias("L", "M", 4);
-addAlias("Y", "y", 4);
-addAlias("c", "e", 4);
+const padded = (char, fn) => {
+  mapping[char] = fn;
+  mapping[char + char] = (s) => zeroPad(fn(s));
+};
+same("G", (s) => s.era(), 1, 3);
+same("Q", (s) => s.quarter(), 1, 2);
+mapping.QQQQQ = mapping.Q;
+padded("M", (s) => s.month() + 1);
+padded("w", (s) => s.usWeek());
+padded("n", (s) => s.usWeek());
+padded("W", (s) => s.week());
+padded("I", (s) => s.week());
+padded("d", (s) => s.date());
+padded("D", (s) => s.dayOfYear());
+same("D", (s) => zeroPad(s.dayOfYear(), 3), 3, 4);
+padded("h", (s) => s.h12());
+padded("H", (s) => s.hour());
+padded("k", (s) => s.hour() || 24);
+padded("K", (s) => s.hour() % 12);
+padded("m", (s) => s.minute());
+padded("s", (s) => s.second());
+same("a", (s) => s.ampm().toUpperCase(), 1, 4);
+same("z", (s) => s.timezone().name, 1, 4);
+same("Z", (s) => formatTimezone(s.timezone().current.offset), 1, 3);
+const dayNames = [(s) => s.format("day-short"), (s) => s.format("day"), (s) => s.format("day")[0], (s) => s.format("day").slice(0, 2)];
+for (let i = 0; i < 4; i += 1) {
+  mapping["E".repeat(i + 3)] = dayNames[i];
+  mapping["e".repeat(i + 3)] = dayNames[i];
+  mapping["i".repeat(i + 3)] = dayNames[i];
+}
+same("E", dayNames[0], 1, 2);
+same("e", (s) => s.day(), 1, 2);
+mapping.ddd = dayNames[0];
+mapping.dddd = dayNames[1];
+for (let i = 1; i <= 6; i += 1) {
+  mapping["u".repeat(i)] = (s) => yearWidth(s, i);
+  if (i >= 3) {
+    mapping["y".repeat(i)] = mapping["u".repeat(i)];
+  }
+}
+for (let i = 1; i <= 4; i += 1) {
+  mapping["R".repeat(i)] = (s) => signedPad(s.weekYear(), i);
+}
+mapping.kkkk = mapping.RRRR;
+for (let i = 1; i <= 9; i += 1) {
+  mapping["S".repeat(i)] = (s) => fraction(s, i);
+}
+for (const [c, useZ] of [["X", true], ["x", false]]) {
+  mapping[c.repeat(2)] = (s) => isoOffset(s, "", useZ);
+  mapping[c.repeat(3)] = (s) => isoOffset(s, ":", useZ);
+  mapping[c.repeat(4)] = mapping[c.repeat(2)];
+  mapping[c.repeat(5)] = mapping[c.repeat(3)];
+}
+for (let i = 1; i <= 4; i += 1) {
+  mapping["b".repeat(i)] = (s) => dayPeriod(s, false);
+  mapping["B".repeat(i)] = (s) => dayPeriod(s, true);
+}
+const addAlias = (char, to, n) => {
+  for (let i = 1; i <= n; i += 1) {
+    mapping[char.repeat(i)] = mapping[to.repeat(i)];
+  }
+};
+addAlias("q", "Q", 5);
+addAlias("N", "G", 5);
+addAlias("L", "M", 5);
+addAlias("Y", "y", 6);
+addAlias("c", "e", 6);
 addAlias("v", "z", 4);
 addAlias("V", "Z", 4);
 const escapeChars = function(arr) {
@@ -1797,13 +1929,26 @@ const combineRepeated = function(arr) {
     }
     return str;
   });
+  for (let i = 0; i < arr.length - 1; i += 1) {
+    if (/^P+$/.test(arr[i]) && /^p+$/.test(arr[i + 1])) {
+      arr[i] += arr[i + 1];
+      arr.splice(i + 1, 1);
+    }
+  }
   return arr;
 };
 const unixFmt = (s, str) => {
   let arr = str.split("");
   arr = escapeChars(arr);
   arr = combineRepeated(arr);
-  return arr.reduce((txt, c) => {
+  return arr.reduce((txt, c, i) => {
+    if (c === "o" && i > 0 && mapping[arr[i - 1]] !== void 0) {
+      const prev = String(mapping[arr[i - 1]](s) ?? "");
+      const num = Number(prev);
+      if (prev !== "" && Number.isInteger(num)) {
+        return txt + ordinal(num).slice(String(num).length);
+      }
+    }
     if (mapping[c] !== void 0) {
       txt += mapping[c](s) ?? "";
     } else {
@@ -1815,6 +1960,9 @@ const unixFmt = (s, str) => {
     return txt;
   }, "");
 };
+Object.keys(presets).forEach((k) => {
+  mapping[k] = (s) => presets[k](s, unixFmt);
+});
 
 const north = [
   ["spring", 2, 1],
@@ -1846,6 +1994,33 @@ const quarters = [
   //oct 1
 ];
 
+const ceil = (s, unit) => {
+  const lower = s.startOf(unit);
+  if (!s.isValid() || lower.epoch === s.epoch) {
+    return lower;
+  }
+  let upper = lower;
+  for (let i = 1; i <= 3 && upper.epoch <= s.epoch; i += 1) {
+    upper = lower.add(i, unit).startOf(unit);
+  }
+  return upper.epoch > s.epoch ? upper : lower.add(1, unit);
+};
+
+const firstMidnight = (s) => {
+  const dayBefore = s.clone();
+  dayBefore.epoch -= ms.day;
+  const shift = quickOffset(dayBefore) - quickOffset(s);
+  if (shift > 0) {
+    const earlier = s.clone();
+    earlier.epoch -= Math.round(shift * ms.hour);
+    if (earlier.date() === s.date() && earlier.hour() === s.hour() && earlier.minute() === s.minute()) {
+      return earlier;
+    }
+  }
+  return s;
+};
+const startsAtMidnight = /* @__PURE__ */ new Set(["day", "week", "month", "quarter", "season", "year"]);
+const midnight = { hour: 0, minute: 0, second: 0, millisecond: 0 };
 const units$4 = {
   second: (s) => {
     walkTo(s, {
@@ -1886,13 +2061,8 @@ const units$4 = {
     return s;
   },
   day: (s) => {
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
-    return s;
+    walkTo(s, midnight);
+    return firstMidnight(s);
   },
   week: (s) => {
     const original = s.clone();
@@ -1900,37 +2070,19 @@ const units$4 = {
     if (s.isAfter(original)) {
       s = s.subtract(1, "week");
     }
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
-    return s;
+    walkTo(s, midnight);
+    return firstMidnight(s);
   },
   month: (s) => {
-    walkTo(s, {
-      date: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
-    return s;
+    walkTo(s, { date: 1, ...midnight });
+    return firstMidnight(s);
   },
   quarter: (s) => {
     const q = s.quarter();
     if (quarters[q]) {
-      walkTo(s, {
-        month: quarters[q][0],
-        date: quarters[q][1],
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0
-      });
+      walkTo(s, { month: quarters[q][0], date: quarters[q][1], ...midnight });
     }
-    return s;
+    return firstMidnight(s);
   },
   season: (s) => {
     const current = s.season();
@@ -1944,30 +2096,15 @@ const units$4 = {
         if (seasons[hem][i][1] === 11 && s.month() < 3) {
           year -= 1;
         }
-        walkTo(s, {
-          year,
-          month: seasons[hem][i][1],
-          date: seasons[hem][i][2],
-          hour: 0,
-          minute: 0,
-          second: 0,
-          millisecond: 0
-        });
-        return s;
+        walkTo(s, { year, month: seasons[hem][i][1], date: seasons[hem][i][2], ...midnight });
+        return firstMidnight(s);
       }
     }
     return s;
   },
   year: (s) => {
-    walkTo(s, {
-      month: 0,
-      date: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
-    return s;
+    walkTo(s, { month: 0, date: 1, ...midnight });
+    return firstMidnight(s);
   },
   decade: (s) => {
     s = s.startOf("year");
@@ -1982,17 +2119,9 @@ const units$4 = {
     const decade = Math.trunc(year / 100) * 100;
     s = s.year(decade);
     return s;
-  },
-  date: (s) => {
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
-    return s;
   }
 };
+units$4.date = units$4.day;
 const startOf = (a, unit) => {
   let s = a.clone();
   if (!s.isValid()) {
@@ -2016,9 +2145,15 @@ const endOf = (a, unit) => {
   unit = normalize$2(unit);
   if (Object.prototype.hasOwnProperty.call(units$4, unit)) {
     s = units$4[unit](s);
-    s = s.add(1, unit);
+    if (unit === "hour") {
+      s = ceil(s.add(1, "millisecond"), unit);
+    } else {
+      s = s.add(1, unit);
+    }
     if (unit === "date") {
       s = units$4.date(s);
+    } else if (startsAtMidnight.has(unit)) {
+      s = firstMidnight(s);
     }
     s = s.subtract(1, "millisecond");
     return s;
@@ -2031,9 +2166,11 @@ const bounds = (a, unit) => {
     return [startOf(a, unit), endOf(a, unit)];
   }
   const start = units$4[name](a.clone());
-  let end = start.add(1, name);
+  let end = name === "hour" ? ceil(start.add(1, "millisecond"), name) : start.add(1, name);
   if (name === "date") {
     end = units$4.date(end);
+  } else if (startsAtMidnight.has(name)) {
+    end = firstMidnight(end);
   }
   end.epoch -= 1;
   return [start, end];
@@ -2072,18 +2209,6 @@ const progress = (s, unit) => {
     obj[k] = yearSpans[k] && s.isValid() ? doYears(s, yearSpans[k], yearStart) : doUnit(s, k);
   });
   return obj;
-};
-
-const ceil = (s, unit) => {
-  const lower = s.startOf(unit);
-  if (!s.isValid() || lower.epoch === s.epoch) {
-    return lower;
-  }
-  let upper = lower;
-  for (let i = 1; i <= 3 && upper.epoch <= s.epoch; i += 1) {
-    upper = lower.add(i, unit).startOf(unit);
-  }
-  return upper.epoch > s.epoch ? upper : lower.add(1, unit);
 };
 
 const units$2 = ["century", "decade", "year", "season", "quarter", "month", "week", "date", "quarterhour", "hour", "minute"];
@@ -2587,13 +2712,26 @@ const methods$8 = {
     return since(this, d);
   },
   next: function(unit) {
+    if (normalize$2(unit) === "hour") {
+      return ceil(this.add(1, "millisecond"), unit);
+    }
     const s = this.add(1, unit);
     return s.startOf(unit);
   },
   //the start of the previous year/week/century
   last: function(unit) {
-    const s = this.subtract(1, unit);
-    return s.startOf(unit);
+    const s = this.subtract(1, unit).startOf(unit);
+    if (normalize$2(unit) === "hour") {
+      const start = this.startOf(unit);
+      if (s.epoch >= start.epoch) {
+        return start.subtract(1, "millisecond").startOf(unit);
+      }
+      const after = s.next(unit);
+      if (after.epoch < start.epoch) {
+        return after;
+      }
+    }
+    return s;
   },
   isValid: function() {
     if (!this.epoch && this.epoch !== 0) {
@@ -2988,6 +3126,9 @@ const week = function(s, n, goFwd) {
       }
     }
   }
+  if (n >= 52 && s.month() === 0 && s.week() >= 52) {
+    s = s.year(s.year() - 1);
+  }
   s = s.month(0);
   s = s.date(1);
   s = s.day(1, false);
@@ -2999,24 +3140,67 @@ const week = function(s, n, goFwd) {
   s = fwdBkwd(s, old, goFwd, "year");
   return s;
 };
-const dayOfYear = function(s, n, goFwd) {
-  n = validate(n);
+const usWeek = function(s, n, goFwd) {
   const old = s.clone();
-  n -= 1;
-  if (n <= 0) {
-    n = 0;
-  } else if (n >= 365) {
-    if (isLeapYear(s.year())) {
-      n = 365;
-    } else {
-      n = 364;
-    }
+  n = validate(n);
+  if (n === 1 && s.month() === 11 && s.usWeek() === 1) {
+    s = s.year(s.year() + 1);
   }
-  s = s.startOf("year");
-  s = s.add(n, "day");
-  confirm(s, old, "hour");
+  s = s.month(0);
+  s = s.date(1);
+  s = s.day(0, false);
+  s = s.add(n - 1, "weeks");
   s = fwdBkwd(s, old, goFwd, "year");
-  return s.epoch;
+  return s;
+};
+const dayOfYear = function(s, n, goFwd) {
+  const ordinal = validate(n);
+  const yearStart = s.startOf("year");
+  const atOrdinal = (start) => {
+    const offset = Math.min(Math.max(ordinal - 1, 0), isLeapYear(start.year()) ? 365 : 364);
+    return confirm(start.add(offset, "day"), s, "hour");
+  };
+  const current = atOrdinal(yearStart);
+  if (goFwd === true && current.isBefore(s)) {
+    return atOrdinal(yearStart.add(1, "year")).epoch;
+  }
+  if (goFwd === false && current.isAfter(s)) {
+    return atOrdinal(yearStart.minus(1, "year")).epoch;
+  }
+  return current.epoch;
+};
+const fromJan1 = (s, target, offset) => {
+  const d = /* @__PURE__ */ new Date(0);
+  d.setUTCFullYear(target, 0, 1 + offset);
+  s = s.date(1);
+  s = s.year(d.getUTCFullYear());
+  s = s.month(d.getUTCMonth());
+  s = s.date(d.getUTCDate());
+  return s;
+};
+const jan1Day = (target) => {
+  const d = /* @__PURE__ */ new Date(0);
+  d.setUTCFullYear(target, 0, 1);
+  return d.getUTCDay();
+};
+const weekYear = (s, target) => {
+  const dow = jan1Day(target) || 7;
+  let start = 1 - dow;
+  if (dow > 4) {
+    start += 7;
+  }
+  s = fromJan1(s, target, start + (s.week() - 1) * 7 + ((s.day() || 7) - 1));
+  if (s.weekYear() > target) {
+    s = s.subtract(1, "week");
+  }
+  return s;
+};
+const usWeekYear = (s, target) => {
+  s = fromJan1(s, target, (s.usWeek() - 1) * 7 + s.day() - jan1Day(target));
+  if (s.usWeekYear() > target) {
+    s = s.subtract(1, "week");
+  }
+  return s;
 };
 
 let morning = "am";
@@ -3032,40 +3216,20 @@ function set(i18n) {
   evening = i18n.pm || evening;
 }
 
+const getSet = (get, set) => function(num, goFwd) {
+  if (num !== void 0) {
+    const s = this.clone();
+    s.epoch = set(s, num, goFwd);
+    return s;
+  }
+  return get(this);
+};
+
 const methods$6 = {
-  millisecond: function(num) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = milliseconds(s, num);
-      return s;
-    }
-    return this.d.getUTCMilliseconds();
-  },
-  second: function(num, goFwd) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = seconds(s, num, goFwd);
-      return s;
-    }
-    return this.d.getUTCSeconds();
-  },
-  minute: function(num, goFwd) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = minutes(s, num, goFwd);
-      return s;
-    }
-    return this.d.getUTCMinutes();
-  },
-  hour: function(num, goFwd) {
-    const d = this.d;
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = hours(s, num, goFwd);
-      return s;
-    }
-    return d.getUTCHours();
-  },
+  millisecond: getSet((s) => s.d.getUTCMilliseconds(), milliseconds),
+  second: getSet((s) => s.d.getUTCSeconds(), seconds),
+  minute: getSet((s) => s.d.getUTCMinutes(), minutes),
+  hour: getSet((s) => s.d.getUTCHours(), hours),
   //'3:30' is 3.5
   hourFloat: function(num, goFwd) {
     if (num !== void 0) {
@@ -3088,7 +3252,7 @@ const methods$6 = {
     const d = this.d;
     if (str !== void 0) {
       const s = this.clone();
-      str = "" + str;
+      str = ("" + str).trim().toLowerCase();
       const m = str.match(/^([0-9]+)(am|pm)$/);
       if (m) {
         let hour = parseInt(m[1], 10);
@@ -3273,12 +3437,6 @@ const methods$5 = {
   }
 };
 
-const clearMinutes = (s) => {
-  s = s.minute(0);
-  s = s.second(0);
-  s = s.millisecond(1);
-  return s;
-};
 const millennium = function(input) {
   if (input !== void 0) {
     if (typeof input === "string") {
@@ -3306,13 +3464,8 @@ const millennium = function(input) {
 };
 const methods$4 = {
   // day 0-366
-  dayOfYear: function(num, goFwd) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = dayOfYear(s, num, goFwd);
-      return s;
-    }
-    const d = this.d;
+  dayOfYear: getSet((s) => {
+    const d = s.d;
     let sum = d.getUTCDate();
     const month = d.getUTCMonth();
     const year = d.getUTCFullYear();
@@ -3320,55 +3473,71 @@ const methods$4 = {
       sum += getMonthLength(i, year);
     }
     return sum;
+  }, dayOfYear),
+  // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
+  weekYear: function(num) {
+    if (num !== void 0) {
+      return weekYear(this.clone(), Number(num));
+    }
+    const week = this.week();
+    const month = this.month();
+    if (week >= 52 && month === 0) {
+      return this.year() - 1;
+    }
+    if (week === 1 && month === 11) {
+      return this.year() + 1;
+    }
+    return this.year();
   },
-  //since the start of the year
+  // US week-year: late december can already be week 1 of next year
+  usWeekYear: function(num) {
+    if (num !== void 0) {
+      return usWeekYear(this.clone(), Number(num));
+    }
+    if (this.usWeek() === 1 && this.month() === 11) {
+      return this.year() + 1;
+    }
+    return this.year();
+  },
+  // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
   week: function(num, goFwd) {
     if (num !== void 0) {
       let s = this.clone();
       s = week(s, num, goFwd);
-      s = clearMinutes(s);
-      return s;
+      return s.startOf("day");
     }
-    const thisOne = this.epoch;
-    let tmp = this.clone();
-    if (tmp.month() === 11 && tmp.date() >= 29) {
-      const startNext = week(tmp.add(15, "days"), 1, false);
-      if (startNext.epoch <= tmp.epoch) {
-        return 1;
-      }
+    const d = this.d;
+    const tmp = /* @__PURE__ */ new Date(0);
+    tmp.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    const weekday = tmp.getUTCDay() || 7;
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - weekday);
+    const jan1 = /* @__PURE__ */ new Date(0);
+    jan1.setUTCFullYear(tmp.getUTCFullYear(), 0, 1);
+    return Math.ceil(((tmp.getTime() - jan1.getTime()) / ms.day + 1) / 7);
+  },
+  // US week number (1-53), like moment: weeks start sunday, and the week holding jan 1st is week 1 of that year
+  usWeek: function(num, goFwd) {
+    if (num !== void 0) {
+      let s = this.clone();
+      s = usWeek(s, num, goFwd);
+      return s.startOf("day");
     }
-    tmp = tmp.month(0);
-    tmp = tmp.date(1);
-    tmp = clearMinutes(tmp);
-    tmp = tmp.day(1, false);
-    if (tmp.month() === 11 && tmp.date() < 29) {
-      tmp = tmp.add(1, "week");
-    }
-    tmp = tmp.minus(2, "hours");
-    if (tmp.epoch > thisOne) {
+    const d = this.d;
+    const year = d.getUTCFullYear();
+    const today = /* @__PURE__ */ new Date(0);
+    today.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate());
+    const saturday = /* @__PURE__ */ new Date(0);
+    saturday.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate() + 6 - today.getUTCDay());
+    if (saturday.getUTCFullYear() > year) {
       return 1;
     }
-    let i = 0;
-    const skipWeeks = this.month() * 4;
-    tmp.epoch += ms.week * skipWeeks;
-    i += skipWeeks;
-    for (; i <= 53; i++) {
-      if (tmp.epoch > thisOne) {
-        return i;
-      }
-      tmp = tmp.add(1, "week");
-    }
-    return 52;
+    const jan1 = /* @__PURE__ */ new Date(0);
+    jan1.setUTCFullYear(year, 0, 1);
+    const daysIn = Math.round((today.getTime() - jan1.getTime()) / ms.day);
+    return Math.floor((daysIn + jan1.getUTCDay()) / 7) + 1;
   },
   //either name or number
-  month: function(input, goFwd) {
-    if (input !== void 0) {
-      const s = this.clone();
-      s.epoch = month(s, input, goFwd);
-      return s;
-    }
-    return this.d.getUTCMonth();
-  },
+  month: getSet((s) => s.d.getUTCMonth(), month),
   //'january'
   monthName: function(input, goFwd) {
     if (input !== void 0) {
@@ -3430,14 +3599,7 @@ const methods$4 = {
     return hem === "north" ? "winter" : "summer";
   },
   //the year number
-  year: function(num) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = year(s, num);
-      return s;
-    }
-    return this.d.getUTCFullYear();
-  },
+  year: getSet((s) => s.d.getUTCFullYear(), year),
   //bc/ad years
   era: function(str) {
     if (str !== void 0) {
@@ -3606,7 +3768,8 @@ const keep = {
   second: order.slice(0, 1),
   minute: order.slice(0, 2),
   quarterhour: order.slice(0, 2),
-  hour: order.slice(0, 3),
+  // hours are elapsed time - a half-hour dst shift (lord howe) moves the clock minutes
+  hour: order.slice(0, 2),
   date: order.slice(0, 4),
   month: order.slice(0, 4),
   quarter: order.slice(0, 4),
@@ -3615,7 +3778,6 @@ const keep = {
   decade: order,
   century: order
 };
-keep.week = keep.hour;
 keep.season = keep.date;
 keep.quarter = keep.date;
 const dstAwareUnits = {
@@ -3623,7 +3785,6 @@ const dstAwareUnits = {
   quarter: true,
   season: true,
   month: true,
-  week: true,
   date: true
 };
 const keepDate = {
@@ -3659,6 +3820,9 @@ const add = function(num, unit) {
       return fractional;
     }
   }
+  if (unit === "week") {
+    return s.add(num * 7, "day");
+  }
   if (!Object.prototype.hasOwnProperty.call(ms, unit) && !Object.prototype.hasOwnProperty.call(keep, unit) && unit !== "weekend") {
     if (s.silent === false) {
       console.warn(`Warn: unsupported arithmetic unit "${inputUnit}"`);
@@ -3667,7 +3831,7 @@ const add = function(num, unit) {
   }
   if (ms[unit]) {
     s.epoch += ms[unit] * num;
-  } else if (unit === "week" || unit === "weekend") {
+  } else if (unit === "weekend") {
     s.epoch += ms.day * (num * 7);
   } else if (unit === "quarter" || unit === "season") {
     s.epoch += ms.month * (num * 3);
@@ -3690,12 +3854,6 @@ const add = function(num, unit) {
   if (unit === "month") {
     want.month = old.month() + num;
     want = months(want, old);
-  }
-  if (unit === "week") {
-    const sum = old.date() + num * 7;
-    if (sum <= 28 && sum > 1) {
-      want.date = sum;
-    }
   }
   if (unit === "weekend" && s.day() !== 6) {
     s = s.day(6, true);
@@ -3820,9 +3978,16 @@ const isSame = function(b, unit, tzAware = true) {
     return false;
   }
   const name = unit.replace(/ies$/, "y").replace(/s$/, "");
-  if (tzAware === true && a.tz !== other.tz) {
+  const alignZone = tzAware === true && a.tz !== other.tz;
+  const alignWeek = name === "week" && a._weekStart !== other._weekStart;
+  if (alignZone || alignWeek) {
     other = other.clone();
-    other.tz = a.tz;
+    if (alignZone) {
+      other.tz = a.tz;
+    }
+    if (alignWeek) {
+      other._weekStart = a._weekStart;
+    }
   }
   if (Object.hasOwn(print, name)) {
     return print[name](a) === print[name](other);
@@ -3990,7 +4155,7 @@ const whereIts = (a, b) => {
   return tzs.map(titleCase);
 };
 
-var version = "7.19.0";
+var version = "7.20.0";
 
 const create = (input, tz, options) => new Spacetime(input, tz, options);
 const setToday = function(s) {

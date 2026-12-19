@@ -219,6 +219,15 @@ export interface Spacetime {
   /** set the current number of seconds (0-59) */
   second(value: number | string, goForward?: boolean): Spacetime
 
+  /** get the ISO-8601 week-year that .week() belongs to. It differs from .year() for up to three days at each end of the year */
+  weekYear(): number
+  /** move to the same ISO week and weekday in another week-year. A 53rd week becomes the 52nd when that year has no week 53 */
+  weekYear(value: number | string): Spacetime
+  /** get the US-style week-year that .usWeek() belongs to. The last days of December can belong to the next year */
+  usWeekYear(): number
+  /** move to the same US week and weekday in another week-year */
+  usWeekYear(value: number | string): Spacetime
+
   /** alias of second() */
   seconds(): number
   seconds(value: number | string, goForward?: boolean): Spacetime
@@ -288,10 +297,15 @@ export interface Spacetime {
   /** set a formatted, 12-hour time, like '11:30pm' */
   time(value: string, goForward?: boolean): Spacetime
 
-  /** get the week-number of the year (1-53) */
+  /** get the ISO-8601 week-number of the year (1-53). Weeks start on Monday, and week 1 contains January 4th */
   week(): number
-  /** set the week-number of the year (1-53) */
+  /** set the ISO-8601 week-number of the year (1-53) */
   week(value: number | string, goForward?: boolean): Spacetime
+
+  /** get the US-style week-number of the year (1-53), like moment. Weeks start on Sunday, and the week containing January 1st is week 1 */
+  usWeek(): number
+  /** set the US-style week-number of the year (1-53) */
+  usWeek(value: number | string, goForward?: boolean): Spacetime
 
   /** get the fiscal-quarter (1-4) */
   quarter(): number
@@ -328,7 +342,7 @@ export interface Spacetime {
   dayName(value: string, goForward?: boolean): Spacetime
 
   /** get the day as an integer 1-365 */
-  dayOfYear(): string
+  dayOfYear(): number
   /** set the day of the year */
   dayOfYear(value: number | string, goForward?: boolean): Spacetime
 

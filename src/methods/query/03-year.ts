@@ -1,6 +1,9 @@
 import {
   dayOfYear as _dayOfYear,
   week as setWeek,
+  usWeek as setUsWeek,
+  weekYear as setWeekYear,
+  usWeekYear as setUsWeekYear,
   month as _month,
   year as _year,
   fwdBkwd
@@ -10,14 +13,8 @@ import { long } from '../../data/months.ts'
 import quarters from '../../data/quarters.ts'
 import seasons from '../../data/seasons.ts'
 import ms from '../../data/milliseconds.ts'
+import getSet from './_lib.ts'
 import type { Spacetime, GetSet } from '../../types/index.ts'
-
-const clearMinutes = (s: Spacetime) => {
-  s = s.minute(0)
-  s = s.second(0)
-  s = s.millisecond(1)
-  return s
-}
 
 const millennium = function (input?: string | number) {
   if (input !== undefined) {
@@ -49,14 +46,9 @@ const millennium = function (input?: string | number) {
 
 const methods = {
   // day 0-366
-  dayOfYear: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = _dayOfYear(s, num, goFwd)
-      return s
-    }
+  dayOfYear: getSet((s) => {
     //days since newyears - jan 1st is 1, jan 2nd is 2...
-    const d = this.d
+    const d = s.d
     let sum = d.getUTCDate()
     const month = d.getUTCMonth()
     const year = d.getUTCFullYear()
@@ -65,65 +57,79 @@ const methods = {
       sum += getMonthLength(i, year)
     }
     return sum
+  }, _dayOfYear),
+
+  // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
+  weekYear: function (this: Spacetime, num?: number | string) {
+    if (num !== undefined) {
+      return setWeekYear(this.clone(), Number(num))
+    }
+    const week = this.week()
+    const month = this.month()
+    if (week >= 52 && month === 0) {
+      return this.year() - 1
+    }
+    if (week === 1 && month === 11) {
+      return this.year() + 1
+    }
+    return this.year()
+  } as GetSet<number, number | string>,
+  // US week-year: late december can already be week 1 of next year
+  usWeekYear: function (this: Spacetime, num?: number | string) {
+    if (num !== undefined) {
+      return setUsWeekYear(this.clone(), Number(num))
+    }
+    if (this.usWeek() === 1 && this.month() === 11) {
+      return this.year() + 1
+    }
+    return this.year()
   } as GetSet<number, number | string>,
 
-  //since the start of the year
+  // ISO-8601 week number (1-53): weeks start monday, week 1 holds jan 4th
   week: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
     // week-setter
     if (num !== undefined) {
       let s = this.clone()
       s = setWeek(s, num, goFwd)
-      s = clearMinutes(s)
-      return s
+      return s.startOf('day')
     }
-    //find-out which week it is:
-    const thisOne = this.epoch
-    let tmp = this.clone()
+    const d = this.d
+    // use the local calendar date only, so dst and offsets cannot shift it
+    const tmp = new Date(0)
+    tmp.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+    // the thursday of this week decides which year the week belongs to
+    const weekday = tmp.getUTCDay() || 7
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - weekday)
+    const jan1 = new Date(0)
+    jan1.setUTCFullYear(tmp.getUTCFullYear(), 0, 1)
+    return Math.ceil(((tmp.getTime() - jan1.getTime()) / ms.day + 1) / 7)
+  } as GetSet<number, number | string>,
 
-    // first - are we in week 1 of the next year?
-    if (tmp.month() === 11 && tmp.date() >= 29) {
-      const startNext = setWeek(tmp.add(15, 'days'), 1, false)
-      if (startNext.epoch <= tmp.epoch) {
-        return 1
-      }
+  // US week number (1-53), like moment: weeks start sunday, and the week holding jan 1st is week 1 of that year
+  usWeek: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
+    if (num !== undefined) {
+      let s = this.clone()
+      s = setUsWeek(s, num, goFwd)
+      return s.startOf('day')
     }
-    // Ok, calculate which week we're in:
-    // go to the first week of the year
-    tmp = tmp.month(0) // go to jan 1
-    tmp = tmp.date(1)
-    tmp = clearMinutes(tmp)
-    tmp = tmp.day(1, false) // go backward to monday
-    if (tmp.month() === 11 && tmp.date() < 29) {
-      tmp = tmp.add(1, 'week')
-    }
-
-    tmp = tmp.minus(2, 'hours') // fudge for any DST
-    //if the week technically hasn't started yet
-    if (tmp.epoch > thisOne) {
+    const d = this.d
+    const year = d.getUTCFullYear()
+    // local calendar date only, so dst and offsets cannot shift it
+    const today = new Date(0)
+    today.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate())
+    // if this week's saturday is in next year, the week already belongs to it
+    const saturday = new Date(0)
+    saturday.setUTCFullYear(year, d.getUTCMonth(), d.getUTCDate() + 6 - today.getUTCDay())
+    if (saturday.getUTCFullYear() > year) {
       return 1
     }
-    //speed it up, if we can
-    let i = 0
-    const skipWeeks = this.month() * 4
-    tmp.epoch += ms.week * skipWeeks
-    i += skipWeeks
-    for (; i <= 53; i++) {
-      if (tmp.epoch > thisOne) {
-        return i
-      }
-      tmp = tmp.add(1, 'week')
-    }
-    return 52
+    const jan1 = new Date(0)
+    jan1.setUTCFullYear(year, 0, 1)
+    const daysIn = Math.round((today.getTime() - jan1.getTime()) / ms.day) // 0-based day of year
+    return Math.floor((daysIn + jan1.getUTCDay()) / 7) + 1
   } as GetSet<number, number | string>,
   //either name or number
-  month: function (this: Spacetime, input?: number | string, goFwd?: boolean) {
-    if (input !== undefined) {
-      const s = this.clone()
-      s.epoch = _month(s, input, goFwd)
-      return s
-    }
-    return this.d.getUTCMonth()
-  } as GetSet<number, number | string>,
+  month: getSet((s) => s.d.getUTCMonth(), _month),
   //'january'
   monthName: function (this: Spacetime, input?: number | string, goFwd?: boolean) {
     if (input !== undefined) {
@@ -189,14 +195,7 @@ const methods = {
   } as GetSet<string, number | string>,
 
   //the year number
-  year: function (this: Spacetime, num?: number | string) {
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = _year(s, num)
-      return s
-    }
-    return this.d.getUTCFullYear()
-  } as GetSet<number, number | string>,
+  year: getSet((s) => s.d.getUTCFullYear(), _year),
 
   //bc/ad years
   era: function (this: Spacetime, str?: string) {

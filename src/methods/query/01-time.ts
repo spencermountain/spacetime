@@ -1,42 +1,14 @@
 import { milliseconds, seconds, minutes, hours, time as _time, fwdBkwd } from '../set/set.ts'
 import { am, pm } from '../../data/ampm.ts'
 import { zeroPad } from '../../fns.ts'
+import getSet from './_lib.ts'
 import type { Spacetime, GetSet, SpacetimeInput } from '../../types/index.ts'
 
 const methods = {
-  millisecond: function (this: Spacetime, num?: number | string) {
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = milliseconds(s, num)
-      return s
-    }
-    return this.d.getUTCMilliseconds()
-  } as GetSet<number, number | string>,
-  second: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = seconds(s, num, goFwd)
-      return s
-    }
-    return this.d.getUTCSeconds()
-  } as GetSet<number, number | string>,
-  minute: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = minutes(s, num, goFwd)
-      return s
-    }
-    return this.d.getUTCMinutes()
-  } as GetSet<number, number | string>,
-  hour: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
-    const d = this.d
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = hours(s, num, goFwd)
-      return s
-    }
-    return d.getUTCHours()
-  } as GetSet<number, number | string>,
+  millisecond: getSet((s) => s.d.getUTCMilliseconds(), milliseconds),
+  second: getSet((s) => s.d.getUTCSeconds(), seconds),
+  minute: getSet((s) => s.d.getUTCMinutes(), minutes),
+  hour: getSet((s) => s.d.getUTCHours(), hours),
 
   //'3:30' is 3.5
   hourFloat: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
@@ -62,7 +34,8 @@ const methods = {
     const d = this.d
     if (str !== undefined) {
       const s = this.clone()
-      str = '' + str
+      // accept '3PM' or ' 3pm ', like the temporal entry
+      str = ('' + str).trim().toLowerCase()
       const m = str.match(/^([0-9]+)(am|pm)$/)
       if (m) {
         let hour = parseInt(m[1], 10)

@@ -11,7 +11,7 @@ import every from './methods/every.ts'
 import timezone from './timezone/index.ts'
 import findTz from './timezone/find.ts'
 import handleInput from './input/index.ts'
-import { isLeapYear, getUnit, isUnitKey } from './fns.ts'
+import { isLeapYear, getUnit, isUnitKey, normalize } from './fns.ts'
 import { short, long } from './data/days.ts'
 import type { Spacetime, SpacetimeInput, TimezoneMeta, TimeUnit, GetSet } from './types/index.ts'
 const units = ['century', 'decade', 'year', 'month', 'date', 'day', 'hour', 'minute', 'second', 'millisecond'] as const
@@ -92,13 +92,30 @@ const methods = {
     return since(this, d)
   },
   next: function (this: Spacetime, unit: TimeUnit) {
+    // a half-hour dst change (lord howe) makes an hour last 30 or 90 minutes,
+    // so find the first hour that begins after this moment
+    if (normalize(unit) === 'hour') {
+      return ceil(this.add(1, 'millisecond'), unit)
+    }
     const s = this.add(1, unit)
     return s.startOf(unit)
   },
   //the start of the previous year/week/century
   last: function (this: Spacetime, unit: TimeUnit) {
-    const s = this.subtract(1, unit)
-    return s.startOf(unit)
+    const s = this.subtract(1, unit).startOf(unit)
+    if (normalize(unit) === 'hour') {
+      // a half-hour dst change (lord howe) makes an hour last 30 or 90 minutes,
+      // so going back an hour can land in this hour, or step over a short one
+      const start = this.startOf(unit)
+      if (s.epoch >= start.epoch) {
+        return start.subtract(1, 'millisecond').startOf(unit)
+      }
+      const after = s.next(unit)
+      if (after.epoch < start.epoch) {
+        return after
+      }
+    }
+    return s
   },
   isValid: function (this: Spacetime) {
     //null/undefined epochs

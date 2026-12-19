@@ -1,6 +1,6 @@
 {
   "name": "spacetime-geo",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "determine a timezone from a lat/lng",
   "license": "MIT",
   "repository": "github:spencermountain/spacetime",
@@ -34,7 +34,6 @@
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "catalog:",
-    "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "catalog:",
     "@rollup/plugin-terser": "catalog:",
     "@turf/simplify": "^7.4.0",

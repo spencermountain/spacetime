@@ -73,7 +73,10 @@ moving forward; equality is allowed. See [setter examples](./setters.md).
 - `s.day(value?, goForward?)` — getter: number, **0–6**, Sunday first; setter takes a number or weekday name such as `'monday'`.
 - `s.dayName(value?, goForward?)` — getter: weekday string such as `'wednesday'`; setter takes a weekday name.
 - `s.dayOfYear(value?, goForward?)` — getter: number, **1–365**, or **1–366** in a leap year; setter takes a day number.
-- `s.week(value?, goForward?)` — getter: numeric week number with Monday-based year-boundary handling; setter takes a week number. Do not assume `weekStart` changes this numbering.
+- `s.week(value?, goForward?)` — getter: ISO-8601 week number, **1–53**; weeks start Monday and week 1 contains January 4th, so early January can return 52 or 53. Setter takes a week number. `weekStart` does not change this numbering.
+- `s.usWeek(value?, goForward?)` — getter: US-style week number, **1–53**, like moment; weeks start Sunday and the whole week containing January 1st is week 1, so late December can return 1. Setter takes a week number and lands on that week's Sunday. `weekStart` does not change this numbering.
+- `s.weekYear(value?)` — getter: the ISO-8601 week-year that `week()` belongs to. Friday January 1st 2021 returns **2020**, and Tuesday December 31st 2024 returns **2025**. Setter: moves to the same week and weekday in another week-year, keeping the time; a 53rd week becomes the 52nd when that year has only 52.
+- `s.usWeekYear(value?)` — getter: the US-style week-year that `usWeek()` belongs to, like moment's `weekYear()`. Only late December can differ from `year()`. Setter: moves to the same US week and weekday in another week-year.
 - `s.month(value?, goForward?)` — getter: number, **0–11**; setter takes a number or name such as `'march'`, preserving the day where possible.
 - `s.monthName(value?, goForward?)` — getter: month string such as `'april'`; setter takes a month name.
 - `s.quarter(value?, goForward?)` — getter: number, **1–4**, calendar quarter; setter moves to the quarter's first day at midnight.
