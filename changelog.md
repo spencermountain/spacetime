@@ -28,13 +28,14 @@ This project follows semVer, where:
   - **[new]** - formats `iso-week`, `iso-week-pad`, `week`, `week-pad`, `us-week`, `us-week-pad`, `time-24-pad`
   - **[new]** - unixFmt `R`/`RRRR`/`kkkk` and `gg`/`gggg`/`ii` week-years
   - **[new]** - unixFmt `t` time presets from Luxon, `u` extended year, and an `o` ordinal suffix after any number, so `do` is `3rd` and `Do` is `93rd`
-  - **[new]** - unixFmt `W`/`WW` for the ISO week, `X`/`x` for the epoch, `XX`/`XXX`/`xx`/`xxx` for ISO offsets, `O`/`OOOO` for GMT offsets
-  - `ddd`/`dddd` and `N` from moment,
-  - `I`, `i`, `b`/`B` day periods and `P`/`p` presets from date-fns,
-  - `n` and `f`/`F` presets from Luxon,
-  - `GGGGG`/`QQQQQ`/`aaaaa`, and <=9 `S`
-  - **[change]** - unixFmt `QQQ`/`QQQQ` print `Q2`/`2nd quarter` instead of `2`; new `MMMMM` and `EEEEEE` widths
+  - **[new]** - unixFmt `W`/`WW` for week, `X`/`x` for epoch,
+  - **[new]** - unixFmt `XX`/`XXX`/`xx`/`xxx` for offsets, `O`/`OOOO` for GMT offsets
+  - **[new]** - `ddd`/`dddd` and `N` from moment,
+  - **[new]** - `I`, `i`, `b`/`B` day periods and `P`/`p` presets from date-fns,
+  - **[new]** - `n` and `f`/`F` presets from Luxon,
+  - **[new]** - `GGGGG`/`QQQQQ`/`aaaaa`, and <=9 `S`
   - **[new]** - `.format()` warns on an unknown token when created with `{ silent: false }`
+  - **[change]** - unixFmt `QQQ`/`QQQQ` print `Q2`/`2nd quarter` instead of `2`; new `MMMMM` and `EEEEEE` widths
 
 - **[new]** - parsing support:
   - **[new]** - dates like `2017-W14-1`, `2017W141`, or `2017-W14`
