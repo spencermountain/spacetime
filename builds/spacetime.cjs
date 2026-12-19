@@ -1,4 +1,4 @@
-/* spencermountain/spacetime 7.19.0 Apache-2.0 */
+/* spencermountain/spacetime 7.20.0 Apache-2.0 */
 'use strict';
 
 const isLeapYear = (year) => year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
@@ -1795,147 +1795,103 @@ const signedPad = (year, n) => {
 };
 const yearWidth = (s, n) => signedPad(s.year(), n);
 const mapping = {
-  G: (s) => s.era(),
-  GG: (s) => s.era(),
-  GGG: (s) => s.era(),
   GGGG: (s) => eraName(s),
   GGGGG: (s) => s.era()[0],
   //year
   y: (s) => s.year(),
-  yy: (s) => {
-    return zeroPad(Math.abs(s.year()) % 100);
-  },
-  yyy: (s) => yearWidth(s, 3),
-  yyyy: (s) => yearWidth(s, 4),
-  yyyyy: (s) => yearWidth(s, 5),
-  yyyyyy: (s) => yearWidth(s, 6),
-  // iso week-year, like date-fns R and luxon kkkk - date-fns pads R but never truncates it
-  R: (s) => s.weekYear(),
-  RR: (s) => signedPad(s.weekYear(), 2),
-  RRR: (s) => signedPad(s.weekYear(), 3),
-  RRRR: (s) => signedPad(s.weekYear(), 4),
-  kkkk: (s) => signedPad(s.weekYear(), 4),
+  yy: (s) => zeroPad(Math.abs(s.year()) % 100),
+  //last two digits
   // us week-year, like moment gggg and luxon ii
   gg: (s) => zeroPad(Math.abs(s.usWeekYear()) % 100),
   gggg: (s) => s.usWeekYear(),
   ii: (s) => zeroPad(Math.abs(s.usWeekYear()) % 100),
   //quarter
-  Q: (s) => s.quarter(),
-  QQ: (s) => s.quarter(),
   QQQ: (s) => "Q" + s.quarter(),
   QQQQ: (s) => ordinal(s.quarter()) + " quarter",
-  QQQQQ: (s) => s.quarter(),
   //month
-  M: (s) => s.month() + 1,
-  MM: (s) => zeroPad(s.month() + 1),
   MMM: (s) => s.format("month-short"),
   MMMM: (s) => s.format("month"),
   MMMMM: (s) => s.format("month")[0],
-  //week of year, like moment
-  w: (s) => s.usWeek(),
-  ww: (s) => zeroPad(s.usWeek()),
-  //iso week
-  W: (s) => s.week(),
-  WW: (s) => zeroPad(s.week()),
-  // date-fns calls the iso week I, luxon calls the local week n
-  I: (s) => s.week(),
-  II: (s) => zeroPad(s.week()),
-  n: (s) => s.usWeek(),
-  nn: (s) => zeroPad(s.usWeek()),
-  //date of month
-  d: (s) => s.date(),
-  dd: (s) => zeroPad(s.date()),
-  // moment-style weekday names
-  ddd: (s) => s.format("day-short"),
-  dddd: (s) => s.format("day"),
-  //date of year
-  D: (s) => s.dayOfYear(),
-  DD: (s) => zeroPad(s.dayOfYear()),
-  DDD: (s) => zeroPad(s.dayOfYear(), 3),
-  DDDD: (s) => zeroPad(s.dayOfYear(), 3),
-  // g: (s) => {},//modified julian day
-  //day
-  E: (s) => s.format("day-short"),
-  EE: (s) => s.format("day-short"),
-  EEE: (s) => s.format("day-short"),
-  EEEE: (s) => s.format("day"),
-  EEEEE: (s) => s.format("day")[0],
-  EEEEEE: (s) => s.format("day").slice(0, 2),
-  e: (s) => s.day(),
-  ee: (s) => s.day(),
-  eee: (s) => s.format("day-short"),
-  eeee: (s) => s.format("day"),
-  eeeee: (s) => s.format("day")[0],
-  eeeeee: (s) => s.format("day").slice(0, 2),
-  // iso weekday number, monday is 1 and sunday is 7 - ii is the luxon week-year, above
+  // iso weekday number, monday is 1 and sunday is 7 - ii is the luxon week-year
   i: (s) => s.day() || 7,
-  iii: (s) => s.format("day-short"),
-  iiii: (s) => s.format("day"),
-  iiiii: (s) => s.format("day")[0],
-  iiiiii: (s) => s.format("day").slice(0, 2),
   //am/pm
-  a: (s) => s.ampm().toUpperCase(),
-  aa: (s) => s.ampm().toUpperCase(),
-  aaa: (s) => s.ampm().toUpperCase(),
-  aaaa: (s) => s.ampm().toUpperCase(),
   aaaaa: (s) => s.ampm()[0],
-  // day periods - 'noon', 'midnight', or 'in the afternoon'
-  //hour
-  h: (s) => s.h12(),
-  hh: (s) => zeroPad(s.h12()),
-  H: (s) => s.hour(),
-  HH: (s) => zeroPad(s.hour()),
-  //hour 1-24 (midnight is 24)
-  k: (s) => s.hour() || 24,
-  kk: (s) => zeroPad(s.hour() || 24),
-  //hour 0-11 (noon is 0)
-  K: (s) => s.hour() % 12,
-  KK: (s) => zeroPad(s.hour() % 12),
-  // j: (s) => {},//weird hour format
-  m: (s) => s.minute(),
-  mm: (s) => zeroPad(s.minute()),
-  s: (s) => s.second(),
-  ss: (s) => zeroPad(s.second()),
-  //fraction of a second, truncated to the number of letters
-  S: (s) => fraction(s, 1),
-  SS: (s) => fraction(s, 2),
-  SSS: (s) => fraction(s, 3),
-  SSSS: (s) => fraction(s, 4),
   //milliseconds in the day
   A: (s) => ((s.hour() * 60 + s.minute()) * 60 + s.second()) * 1e3 + s.millisecond(),
   //timezone
-  z: (s) => s.timezone().name,
-  zz: (s) => s.timezone().name,
-  zzz: (s) => s.timezone().name,
-  zzzz: (s) => s.timezone().name,
-  Z: (s) => formatTimezone(s.timezone().current.offset),
-  ZZ: (s) => formatTimezone(s.timezone().current.offset),
-  ZZZ: (s) => formatTimezone(s.timezone().current.offset),
   ZZZZ: (s) => formatTimezone(s.timezone().current.offset, ":"),
   //single X and x are epochs, like moment
   X: (s) => Math.floor(s.epoch / 1e3),
   x: (s) => s.epoch,
-  //repeated X and x are iso offsets, like the unicode spec - 'Z' for utc, or never
-  XX: (s) => isoOffset(s, "", true),
-  XXX: (s) => isoOffset(s, ":", true),
-  xx: (s) => isoOffset(s, "", false),
-  xxx: (s) => isoOffset(s, ":", false),
-  // offsets with seconds are the same as without
-  XXXX: (s) => isoOffset(s, "", true),
-  XXXXX: (s) => isoOffset(s, ":", true),
-  xxxx: (s) => isoOffset(s, "", false),
-  xxxxx: (s) => isoOffset(s, ":", false),
   //localized gmt offset
   O: (s) => gmtOffset(s, false),
   OOOO: (s) => gmtOffset(s, true)
 };
+const same = (char, fn, from, to) => {
+  for (let i = from; i <= to; i += 1) {
+    mapping[char.repeat(i)] = fn;
+  }
+};
+const padded = (char, fn) => {
+  mapping[char] = fn;
+  mapping[char + char] = (s) => zeroPad(fn(s));
+};
+same("G", (s) => s.era(), 1, 3);
+same("Q", (s) => s.quarter(), 1, 2);
+mapping.QQQQQ = mapping.Q;
+padded("M", (s) => s.month() + 1);
+padded("w", (s) => s.usWeek());
+padded("n", (s) => s.usWeek());
+padded("W", (s) => s.week());
+padded("I", (s) => s.week());
+padded("d", (s) => s.date());
+padded("D", (s) => s.dayOfYear());
+same("D", (s) => zeroPad(s.dayOfYear(), 3), 3, 4);
+padded("h", (s) => s.h12());
+padded("H", (s) => s.hour());
+padded("k", (s) => s.hour() || 24);
+padded("K", (s) => s.hour() % 12);
+padded("m", (s) => s.minute());
+padded("s", (s) => s.second());
+same("a", (s) => s.ampm().toUpperCase(), 1, 4);
+same("z", (s) => s.timezone().name, 1, 4);
+same("Z", (s) => formatTimezone(s.timezone().current.offset), 1, 3);
+const dayNames = [(s) => s.format("day-short"), (s) => s.format("day"), (s) => s.format("day")[0], (s) => s.format("day").slice(0, 2)];
+for (let i = 0; i < 4; i += 1) {
+  mapping["E".repeat(i + 3)] = dayNames[i];
+  mapping["e".repeat(i + 3)] = dayNames[i];
+  mapping["i".repeat(i + 3)] = dayNames[i];
+}
+same("E", dayNames[0], 1, 2);
+same("e", (s) => s.day(), 1, 2);
+mapping.ddd = dayNames[0];
+mapping.dddd = dayNames[1];
+for (let i = 1; i <= 6; i += 1) {
+  mapping["u".repeat(i)] = (s) => yearWidth(s, i);
+  if (i >= 3) {
+    mapping["y".repeat(i)] = mapping["u".repeat(i)];
+  }
+}
+for (let i = 1; i <= 4; i += 1) {
+  mapping["R".repeat(i)] = (s) => signedPad(s.weekYear(), i);
+}
+mapping.kkkk = mapping.RRRR;
+for (let i = 1; i <= 9; i += 1) {
+  mapping["S".repeat(i)] = (s) => fraction(s, i);
+}
+for (const [c, useZ] of [["X", true], ["x", false]]) {
+  mapping[c.repeat(2)] = (s) => isoOffset(s, "", useZ);
+  mapping[c.repeat(3)] = (s) => isoOffset(s, ":", useZ);
+  mapping[c.repeat(4)] = mapping[c.repeat(2)];
+  mapping[c.repeat(5)] = mapping[c.repeat(3)];
+}
+for (let i = 1; i <= 4; i += 1) {
+  mapping["b".repeat(i)] = (s) => dayPeriod(s, false);
+  mapping["B".repeat(i)] = (s) => dayPeriod(s, true);
+}
 const addAlias = (char, to, n) => {
-  let name = char;
-  let toName = to;
-  for (let i = 0; i < n; i += 1) {
-    mapping[name] = mapping[toName];
-    name += char;
-    toName += to;
+  for (let i = 1; i <= n; i += 1) {
+    mapping[char.repeat(i)] = mapping[to.repeat(i)];
   }
 };
 addAlias("q", "Q", 5);
@@ -1945,16 +1901,6 @@ addAlias("Y", "y", 6);
 addAlias("c", "e", 6);
 addAlias("v", "z", 4);
 addAlias("V", "Z", 4);
-for (let i = 1; i <= 4; i += 1) {
-  mapping["b".repeat(i)] = (s) => dayPeriod(s, false);
-  mapping["B".repeat(i)] = (s) => dayPeriod(s, true);
-}
-for (let i = 1; i <= 6; i += 1) {
-  mapping["u".repeat(i)] = (s) => yearWidth(s, i);
-}
-for (let i = 5; i <= 9; i += 1) {
-  mapping["S".repeat(i)] = (s) => fraction(s, i);
-}
 const escapeChars = function(arr) {
   for (let i = 0; i < arr.length; i += 1) {
     if (arr[i] === `'`) {
@@ -4310,7 +4256,7 @@ const whereIts = (a, b) => {
   return tzs.map(titleCase);
 };
 
-var version = "7.19.0";
+var version = "7.20.0";
 
 const create = (input, tz, options) => new Spacetime(input, tz, options);
 const setToday = function(s) {

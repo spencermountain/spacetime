@@ -1,7 +1,7 @@
 This project follows semVer, where:
 
-- **[major]** is an API, or result-format change
-- **[minor]** is a result change
+- **[major]** is an API change / result-format change
+- **[minor]** is a data change, or API addition
 - **[patch]** is a bugfix
 
 <!--

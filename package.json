@@ -1,6 +1,6 @@
 {
   "name": "spacetime",
-  "version": "7.19.0",
+  "version": "7.20.0",
   "description": "calculate time across timezones",
   "license": "Apache-2.0",
   "repository": "github:spencermountain/spacetime",
@@ -98,5 +98,5 @@
     "singleQuote": true,
     "printWidth": 100
   },
-  "packageManager": "pnpm@10.26.0"
+  "packageManager": "pnpm@12.30.1"
 }
