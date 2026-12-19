@@ -13,33 +13,33 @@ This project follows semVer, where:
 ### 7.20.0 [Dec 2026]
 
 - **[fix]** - bugfixes:
-- - **[fix]** - week-orientation issues #535 #538 #539
-- - **[fix]** - DST-movement issues #533 #534 #536 #540
-- - **[fix]** - temporal-api symmetry #537
+  - **[fix]** - week-orientation issues #535 #538 #539
+  - **[fix]** - DST-movement issues #533 #534 #536 #540
+  - **[fix]** - temporal-api symmetry #537
 
 - **[change]** - week calculations:
-- - **[change]** - `.week()` is now strictly ISO-8601
-- - **[new]** - `.usWeek()` getter/setter - Sunday-start weeks, week 1 contains Jan 1st, like moment's `w`
-- - **[change]** - `.week(n)` and `.usWeek(n)` setters now click to midnight, like `.quarter(n)` and Temporal
-- - **[new]** - `.weekYear()` and `.usWeekYear()` getters/setters for `2020-W53` style output
+  - **[change]** - `.week()` is now strictly ISO-8601
+  - **[new]** - `.usWeek()` getter/setter - Sunday-start weeks, week 1 contains Jan 1st, like moment's `w`
+  - **[change]** - `.week(n)` and `.usWeek(n)` setters now click to midnight, like `.quarter(n)` and Temporal
+  - **[new]** - `.weekYear()` and `.usWeekYear()` getters/setters for `2020-W53` style output
 
 - **[new]** - formatting:
-- - **[new]** - formats `iso-week-year`, `us-week-year`, `iso-week-date` (`2017-W14-1`), and unixFmt `R`/`RRRR`/`kkkk` and `gg`/`gggg`/`ii` week-years
-- - **[new]** - unixFmt `t` time presets from Luxon, `u` extended year, and an `o` ordinal suffix after any number, so `do` is `3rd` and `Do` is `93rd`
-- - **[new]** - formats `iso-week`, `iso-week-pad`, `week`, `week-pad`, `us-week`, `us-week-pad`, `time-24-pad`
-- - **[new]** - unixFmt `W`/`WW` for the ISO week, `X`/`x` for the epoch in seconds/milliseconds (like moment), `XX`/`XXX`/`xx`/`xxx` for ISO offsets, `O`/`OOOO` for GMT offsets
-- - `ddd`/`dddd` and `N` from moment,
-- - `I`, `i`, `b`/`B` day periods and `P`/`p` presets from date-fns,
-- - `n` and `f`/`F` presets from Luxon,
-- - `GGGGG`/`QQQQQ`/`aaaaa`, six-digit years, offsets with seconds, and up to nine `S`
-- - **[change]** - unixFmt `w`/`ww` now print the US week (`.usWeek()`) instead of the ISO week - differs on Sundays and in early January
-- - **[change]** - unixFmt `QQQ`/`QQQQ` print `Q2`/`2nd quarter` instead of `2`; new `MMMMM` and `EEEEEE` widths
-- - **[new]** - `.format()` warns on an unknown token when created with `{ silent: false }`
+  - **[new]** - formats `iso-week-year`, `us-week-year`, `iso-week-date`
+  - **[new]** - formats `iso-week`, `iso-week-pad`, `week`, `week-pad`, `us-week`, `us-week-pad`, `time-24-pad`
+  - **[new]** - unixFmt `R`/`RRRR`/`kkkk` and `gg`/`gggg`/`ii` week-years
+  - **[new]** - unixFmt `t` time presets from Luxon, `u` extended year, and an `o` ordinal suffix after any number, so `do` is `3rd` and `Do` is `93rd`
+  - **[new]** - unixFmt `W`/`WW` for the ISO week, `X`/`x` for the epoch, `XX`/`XXX`/`xx`/`xxx` for ISO offsets, `O`/`OOOO` for GMT offsets
+  - `ddd`/`dddd` and `N` from moment,
+  - `I`, `i`, `b`/`B` day periods and `P`/`p` presets from date-fns,
+  - `n` and `f`/`F` presets from Luxon,
+  - `GGGGG`/`QQQQQ`/`aaaaa`, and <=9 `S`
+  - **[change]** - unixFmt `QQQ`/`QQQQ` print `Q2`/`2nd quarter` instead of `2`; new `MMMMM` and `EEEEEE` widths
+  - **[new]** - `.format()` warns on an unknown token when created with `{ silent: false }`
 
 - **[new]** - parsing support:
-- - **[new]** - parse ISO week dates like `2017-W14-1`, `2017W141`, or `2017-W14`, with an optional time and offset
-- - **[new]** - support `01/15/2025 15:44` format #548
-- - **[change]** - support `Date.toUTCString()` inputs #547
+  - **[new]** - dates like `2017-W14-1`, `2017W141`, or `2017-W14`
+  - **[new]** - support `01/15/2025 15:44` format #548
+  - **[change]** - support `Date.toUTCString()` inputs #547
 
 ### 7.19.0 [Nov 2026]
 
@@ -56,15 +56,15 @@ This project follows semVer, where:
 ### 7.18.0 [Nov 2026]
 
 - **[update]** - 2027 DST changes
-- - - [note] - `Havana` kept at −4hr, will support single-change between jan-nov
+  - [note] - `Havana` kept at −4hr, will support single-change between jan-nov
 - **[change]** - #376 ambiguous offset input behaviour - see [docs/inputs](./docs/inputs.md#offsets-and-iana-inputs)
-- - [change] - given timezone arguments are never dropped, even with inconsistent offsets
-- - [fix] - iso offsets beside a bracketed timezone are no longer ignored - `'…16:20:00Z[America/Los_Angeles]'`
-- - [change] - `.set(input, tz)` reads an input without an offset in the given timezone, like constructor
-- - [new] - any whole-minute offset is a fixed-offset timezone, like `'+05:14'` - not only quarter-hours
+  - [change] - given timezone arguments are never dropped, even with inconsistent offsets
+  - [fix] - iso offsets beside a bracketed timezone are no longer ignored - `'…16:20:00Z[America/Los_Angeles]'`
+  - [change] - `.set(input, tz)` reads an input without an offset in the given timezone, like constructor
+  - [new] - any whole-minute offset is a fixed-offset timezone, like `'+05:14'` - not only quarter-hours
 - **[change]** - interpret `'Z'`, `'UTC'`, `'Zulu'`, and `'+00:00'` more consistently
-- - [fix] - trailing Z → UTC (not Etc/GMT)
-- - [new] - support `'Z'` as valid iana code
+  - [fix] - trailing Z → UTC (not Etc/GMT)
+  - [new] - support `'Z'` as valid iana code
 - **[change]** - non-standard offsets like `+05:17` are no longer ignored
 - **[change]** - remove pretend fractional-hour iana codes like `Etc/GMT-5.5`
 - **[change]** - support season decade and century in rounding methods
@@ -77,9 +77,9 @@ This project follows semVer, where:
 - **[new]** - `season`, `decade` and `century` units in `.nearest()`, `.diff()` and `.isSame()`
 - **[new]** - `decade` and `century` in `.progress()`
 - **[fix]** - fractional arithmetic fixes:
-- - [fix] - 12:10 + 0.001 day = 12:11:26.400
-- - [fix] - 2020-03-08 + 0.9999 day = 1 day
-- - [fix] - +- 0.5 week = 3.5 days
+  - [fix] - 12:10 + 0.001 day = 12:11:26.400
+  - [fix] - 2020-03-08 + 0.9999 day = 1 day
+  - [fix] - +- 0.5 week = 3.5 days
 - **[fix]** - #491 set minutes on fractional tzs (thanks bardrop)
 - **[fix]** - #490 #492 #496 #480 unixFmt dropped values
 - **[fix]** - month diff overcounting after a clamped leap-day _(feb 29 2032 -> apr 29 2034)_
