@@ -1,4 +1,4 @@
-/* spencermountain/spacetime-geo 1.5.0 MIT
+/* spencermountain/spacetime-geo 1.5.1 MIT
  * Boundary data: Timezone Boundary Builder / OpenStreetMap contributors, ODbL-1.0.
  * https://github.com/evansiroky/timezone-boundary-builder — see timezone-data.LICENSE.
  */
@@ -6,7 +6,7 @@
 
 const lookupVersion = '11.7.0';
 const tzdbVersion = '2026e';
-var version = '1.5.0';
+var version = '1.5.1';
 
 function getDefaultExportFromCjs (x) {
 	return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, 'default') ? x['default'] : x;
