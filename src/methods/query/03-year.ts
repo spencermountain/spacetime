@@ -13,6 +13,7 @@ import { long } from '../../data/months.ts'
 import quarters from '../../data/quarters.ts'
 import seasons from '../../data/seasons.ts'
 import ms from '../../data/milliseconds.ts'
+import getSet from './_lib.ts'
 import type { Spacetime, GetSet } from '../../types/index.ts'
 
 const millennium = function (input?: string | number) {
@@ -45,14 +46,9 @@ const millennium = function (input?: string | number) {
 
 const methods = {
   // day 0-366
-  dayOfYear: function (this: Spacetime, num?: number | string, goFwd?: boolean) {
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = _dayOfYear(s, num, goFwd)
-      return s
-    }
+  dayOfYear: getSet((s) => {
     //days since newyears - jan 1st is 1, jan 2nd is 2...
-    const d = this.d
+    const d = s.d
     let sum = d.getUTCDate()
     const month = d.getUTCMonth()
     const year = d.getUTCFullYear()
@@ -61,7 +57,7 @@ const methods = {
       sum += getMonthLength(i, year)
     }
     return sum
-  } as GetSet<number, number | string>,
+  }, _dayOfYear),
 
   // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
   weekYear: function (this: Spacetime, num?: number | string) {
@@ -133,14 +129,7 @@ const methods = {
     return Math.floor((daysIn + jan1.getUTCDay()) / 7) + 1
   } as GetSet<number, number | string>,
   //either name or number
-  month: function (this: Spacetime, input?: number | string, goFwd?: boolean) {
-    if (input !== undefined) {
-      const s = this.clone()
-      s.epoch = _month(s, input, goFwd)
-      return s
-    }
-    return this.d.getUTCMonth()
-  } as GetSet<number, number | string>,
+  month: getSet((s) => s.d.getUTCMonth(), _month),
   //'january'
   monthName: function (this: Spacetime, input?: number | string, goFwd?: boolean) {
     if (input !== undefined) {
@@ -206,14 +195,7 @@ const methods = {
   } as GetSet<string, number | string>,
 
   //the year number
-  year: function (this: Spacetime, num?: number | string) {
-    if (num !== undefined) {
-      const s = this.clone()
-      s.epoch = _year(s, num)
-      return s
-    }
-    return this.d.getUTCFullYear()
-  } as GetSet<number, number | string>,
+  year: getSet((s) => s.d.getUTCFullYear(), _year),
 
   //bc/ad years
   era: function (this: Spacetime, str?: string) {

@@ -24,6 +24,7 @@ const firstMidnight = (s: Spacetime): Spacetime => {
 }
 
 const startsAtMidnight = new Set(['day', 'week', 'month', 'quarter', 'season', 'year'])
+const midnight = { hour: 0, minute: 0, second: 0, millisecond: 0 }
 
 const units: Record<string, (s: Spacetime) => Spacetime> = {
   second: (s: Spacetime) => {
@@ -65,12 +66,7 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
     return s
   },
   day: (s: Spacetime) => {
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    })
+    walkTo(s, midnight)
     return firstMidnight(s)
   },
   week: (s: Spacetime) => {
@@ -79,35 +75,17 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
     if (s.isAfter(original)) {
       s = s.subtract(1, 'week')
     }
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    })
+    walkTo(s, midnight)
     return firstMidnight(s)
   },
   month: (s: Spacetime) => {
-    walkTo(s, {
-      date: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    })
+    walkTo(s, { date: 1, ...midnight })
     return firstMidnight(s)
   },
   quarter: (s: Spacetime) => {
     const q = s.quarter()
     if (quarters[q]) {
-      walkTo(s, {
-        month: quarters[q][0],
-        date: quarters[q][1],
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0
-      })
+      walkTo(s, { month: quarters[q][0], date: quarters[q][1], ...midnight })
     }
     return firstMidnight(s)
   },
@@ -125,29 +103,14 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
         if (seasons[hem][i][1] === 11 && s.month() < 3) {
           year -= 1
         }
-        walkTo(s, {
-          year,
-          month: seasons[hem][i][1],
-          date: seasons[hem][i][2],
-          hour: 0,
-          minute: 0,
-          second: 0,
-          millisecond: 0
-        })
+        walkTo(s, { year, month: seasons[hem][i][1], date: seasons[hem][i][2], ...midnight })
         return firstMidnight(s)
       }
     }
     return s
   },
   year: (s: Spacetime) => {
-    walkTo(s, {
-      month: 0,
-      date: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    })
+    walkTo(s, { month: 0, date: 1, ...midnight })
     return firstMidnight(s)
   },
   decade: (s: Spacetime) => {
@@ -164,17 +127,9 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
     const decade = Math.trunc(year / 100) * 100
     s = s.year(decade)
     return s
-  },
-  date: (s: Spacetime) => {
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    })
-    return firstMidnight(s)
   }
 }
+units.date = units.day
 
 const startOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
   let s = a.clone()
