@@ -1486,15 +1486,15 @@ const padYear = (num) => {
     return "-" + zeroPad(num, 4);
   }
 };
+const ymd = (s) => `${s.format("iso-year")}-${zeroPad(s.month() + 1)}-${zeroPad(s.date())}`;
+const hms = (s) => `${zeroPad(s.h24())}:${zeroPad(s.minute())}:${zeroPad(s.second())}`;
 const format = {
   day: (s) => applyCaseFormat(s.dayName()),
   "day-short": (s) => applyCaseFormat(short()[s.day()]),
   "day-number": (s) => s.day(),
   "day-ordinal": (s) => ordinal(s.day()),
   "day-pad": (s) => zeroPad(s.day()),
-  date: (s) => s.date(),
   "date-ordinal": (s) => ordinal(s.date()),
-  "date-pad": (s) => zeroPad(s.date()),
   month: (s) => applyCaseFormat(s.monthName()),
   "month-short": (s) => applyCaseFormat(short$1()[s.month()]),
   "month-number": (s) => s.month(),
@@ -1518,10 +1518,6 @@ const format = {
     year = Math.abs(year);
     return year + " BC";
   },
-  "iso-week": (s) => s.week(),
-  "iso-week-pad": (s) => zeroPad(s.week()),
-  "us-week": (s) => s.usWeek(),
-  "us-week-pad": (s) => zeroPad(s.usWeek()),
   "iso-week-year": (s) => s.weekYear(),
   "us-week-year": (s) => s.usWeekYear(),
   // iso-8601 week date, like '2017-W14-1'
@@ -1549,14 +1545,6 @@ const format = {
   time: (s) => s.time(),
   "time-24": (s) => `${s.hour24()}:${zeroPad(s.minute())}`,
   "time-24-pad": (s) => `${zeroPad(s.hour24())}:${zeroPad(s.minute())}`,
-  hour: (s) => s.hour12(),
-  "hour-pad": (s) => zeroPad(s.hour12()),
-  "hour-24": (s) => s.hour24(),
-  "hour-24-pad": (s) => zeroPad(s.hour24()),
-  minute: (s) => s.minute(),
-  "minute-pad": (s) => zeroPad(s.minute()),
-  second: (s) => s.second(),
-  "second-pad": (s) => zeroPad(s.second()),
   millisecond: (s) => s.millisecond(),
   "millisecond-pad": (s) => zeroPad(s.millisecond(), 3),
   ampm: (s) => s.ampm(),
@@ -1577,17 +1565,8 @@ const format = {
   "mm/dd": (s) => `${zeroPad(s.month() + 1)}/${zeroPad(s.date())}`,
   //mm/dd
   // ... https://en.wikipedia.org/wiki/ISO_8601 ;(((
-  iso: (s) => {
-    const year = s.format("iso-year");
-    const month = zeroPad(s.month() + 1);
-    const date = zeroPad(s.date());
-    const hour = zeroPad(s.h24());
-    const minute = zeroPad(s.minute());
-    const second = zeroPad(s.second());
-    const ms = zeroPad(s.millisecond(), 3);
-    const offset = isoOffset$1(s);
-    return `${year}-${month}-${date}T${hour}:${minute}:${second}.${ms}${offset}`;
-  },
+  iso: (s) => `${ymd(s)}T${hms(s)}.${zeroPad(s.millisecond(), 3)}${isoOffset$1(s)}`,
+  //2018-03-09T08:50:00.000-05:00
   "iso-short": (s) => {
     const month = zeroPad(s.month() + 1);
     const date = zeroPad(s.date());
@@ -1608,15 +1587,8 @@ const format = {
     }
     return iso;
   },
-  sql: (s) => {
-    const year = s.format("iso-year");
-    const month = zeroPad(s.month() + 1);
-    const date = zeroPad(s.date());
-    const hour = zeroPad(s.h24());
-    const minute = zeroPad(s.minute());
-    const second = zeroPad(s.second());
-    return `${year}-${month}-${date} ${hour}:${minute}:${second}`;
-  },
+  sql: (s) => `${ymd(s)} ${hms(s)}`,
+  //2017-03-08 19:45:28
   //i made these up
   nice: (s) => `${short$1()[s.month()]} ${ordinal(s.date())}, ${s.time()}`,
   "nice-24": (s) => `${short$1()[s.month()]} ${ordinal(s.date())}, ${s.hour24()}:${zeroPad(s.minute())}`,
@@ -1627,6 +1599,17 @@ const format = {
     s.date()
   )}, ${s.hour24()}:${zeroPad(s.minute())}`
 };
+const padded$1 = (name, fn) => {
+  format[name] = fn;
+  format[name + "-pad"] = (s) => zeroPad(fn(s));
+};
+padded$1("date", (s) => s.date());
+padded$1("iso-week", (s) => s.week());
+padded$1("us-week", (s) => s.usWeek());
+padded$1("hour", (s) => s.hour12());
+padded$1("hour-24", (s) => s.hour24());
+padded$1("minute", (s) => s.minute());
+padded$1("second", (s) => s.second());
 const aliases = {
   "day-name": "day",
   "month-name": "month",
@@ -2037,6 +2020,7 @@ const firstMidnight = (s) => {
   return s;
 };
 const startsAtMidnight = /* @__PURE__ */ new Set(["day", "week", "month", "quarter", "season", "year"]);
+const midnight = { hour: 0, minute: 0, second: 0, millisecond: 0 };
 const units$4 = {
   second: (s) => {
     walkTo(s, {
@@ -2077,12 +2061,7 @@ const units$4 = {
     return s;
   },
   day: (s) => {
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
+    walkTo(s, midnight);
     return firstMidnight(s);
   },
   week: (s) => {
@@ -2091,35 +2070,17 @@ const units$4 = {
     if (s.isAfter(original)) {
       s = s.subtract(1, "week");
     }
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
+    walkTo(s, midnight);
     return firstMidnight(s);
   },
   month: (s) => {
-    walkTo(s, {
-      date: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
+    walkTo(s, { date: 1, ...midnight });
     return firstMidnight(s);
   },
   quarter: (s) => {
     const q = s.quarter();
     if (quarters[q]) {
-      walkTo(s, {
-        month: quarters[q][0],
-        date: quarters[q][1],
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0
-      });
+      walkTo(s, { month: quarters[q][0], date: quarters[q][1], ...midnight });
     }
     return firstMidnight(s);
   },
@@ -2135,29 +2096,14 @@ const units$4 = {
         if (seasons[hem][i][1] === 11 && s.month() < 3) {
           year -= 1;
         }
-        walkTo(s, {
-          year,
-          month: seasons[hem][i][1],
-          date: seasons[hem][i][2],
-          hour: 0,
-          minute: 0,
-          second: 0,
-          millisecond: 0
-        });
+        walkTo(s, { year, month: seasons[hem][i][1], date: seasons[hem][i][2], ...midnight });
         return firstMidnight(s);
       }
     }
     return s;
   },
   year: (s) => {
-    walkTo(s, {
-      month: 0,
-      date: 1,
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
+    walkTo(s, { month: 0, date: 1, ...midnight });
     return firstMidnight(s);
   },
   decade: (s) => {
@@ -2173,17 +2119,9 @@ const units$4 = {
     const decade = Math.trunc(year / 100) * 100;
     s = s.year(decade);
     return s;
-  },
-  date: (s) => {
-    walkTo(s, {
-      hour: 0,
-      minute: 0,
-      second: 0,
-      millisecond: 0
-    });
-    return firstMidnight(s);
   }
 };
+units$4.date = units$4.day;
 const startOf = (a, unit) => {
   let s = a.clone();
   if (!s.isValid()) {
@@ -3278,40 +3216,20 @@ function set(i18n) {
   evening = i18n.pm || evening;
 }
 
+const getSet = (get, set) => function(num, goFwd) {
+  if (num !== void 0) {
+    const s = this.clone();
+    s.epoch = set(s, num, goFwd);
+    return s;
+  }
+  return get(this);
+};
+
 const methods$6 = {
-  millisecond: function(num) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = milliseconds(s, num);
-      return s;
-    }
-    return this.d.getUTCMilliseconds();
-  },
-  second: function(num, goFwd) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = seconds(s, num, goFwd);
-      return s;
-    }
-    return this.d.getUTCSeconds();
-  },
-  minute: function(num, goFwd) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = minutes(s, num, goFwd);
-      return s;
-    }
-    return this.d.getUTCMinutes();
-  },
-  hour: function(num, goFwd) {
-    const d = this.d;
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = hours(s, num, goFwd);
-      return s;
-    }
-    return d.getUTCHours();
-  },
+  millisecond: getSet((s) => s.d.getUTCMilliseconds(), milliseconds),
+  second: getSet((s) => s.d.getUTCSeconds(), seconds),
+  minute: getSet((s) => s.d.getUTCMinutes(), minutes),
+  hour: getSet((s) => s.d.getUTCHours(), hours),
   //'3:30' is 3.5
   hourFloat: function(num, goFwd) {
     if (num !== void 0) {
@@ -3546,13 +3464,8 @@ const millennium = function(input) {
 };
 const methods$4 = {
   // day 0-366
-  dayOfYear: function(num, goFwd) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = dayOfYear(s, num, goFwd);
-      return s;
-    }
-    const d = this.d;
+  dayOfYear: getSet((s) => {
+    const d = s.d;
     let sum = d.getUTCDate();
     const month = d.getUTCMonth();
     const year = d.getUTCFullYear();
@@ -3560,7 +3473,7 @@ const methods$4 = {
       sum += getMonthLength(i, year);
     }
     return sum;
-  },
+  }, dayOfYear),
   // ISO week-year: the year .week() belongs to - differs from .year() for up to 3 days at each end
   weekYear: function(num) {
     if (num !== void 0) {
@@ -3624,14 +3537,7 @@ const methods$4 = {
     return Math.floor((daysIn + jan1.getUTCDay()) / 7) + 1;
   },
   //either name or number
-  month: function(input, goFwd) {
-    if (input !== void 0) {
-      const s = this.clone();
-      s.epoch = month(s, input, goFwd);
-      return s;
-    }
-    return this.d.getUTCMonth();
-  },
+  month: getSet((s) => s.d.getUTCMonth(), month),
   //'january'
   monthName: function(input, goFwd) {
     if (input !== void 0) {
@@ -3693,14 +3599,7 @@ const methods$4 = {
     return hem === "north" ? "winter" : "summer";
   },
   //the year number
-  year: function(num) {
-    if (num !== void 0) {
-      const s = this.clone();
-      s.epoch = year(s, num);
-      return s;
-    }
-    return this.d.getUTCFullYear();
-  },
+  year: getSet((s) => s.d.getUTCFullYear(), year),
   //bc/ad years
   era: function(str) {
     if (str !== void 0) {
