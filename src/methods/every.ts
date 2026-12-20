@@ -38,6 +38,7 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
   }
   //support 'every wednesday'
   let d = start.clone()
+  const calendar = unit === 'date' || unit === 'week'
   if (isDay(unit)) {
     d = d.next(unit)
     unit = 'week'
@@ -51,7 +52,11 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
   const result = []
   for (; d.isBefore(end);) {
     result.push(d)
-    const next = d.add(stepCount, unit)
+    let next = d.add(stepCount, unit)
+    // A skipped midnight can start a day or week at 1am. Don't carry that hour forward.
+    if (calendar && d.hour() !== 0) {
+      next = next.startOf('day')
+    }
     // Stop if arithmetic cannot advance the cursor.
     if (!next.isValid() || next.epoch <= d.epoch) {
       break
