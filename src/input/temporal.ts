@@ -5,10 +5,11 @@ import type { Spacetime } from '../types/index.ts'
 // the Temporal global, when the runtime has one (node 26+, or a polyfill)
 const getTemporal = (): typeof Temporal | undefined => (typeof globalThis === 'undefined' ? undefined : globalThis.Temporal)
 
-// not every 'etc/gmt' name is a real iana zone ('etc/gmt+13'), so hand those over as an offset
+// not every 'etc/gmt' name is a real iana zone ('etc/gmt+13'), and the 'utc/gmt+2' aliases never are,
+// so hand those over as an offset
 const temporalZone = (s: Spacetime): string => {
   const zone = s.timezone()
-  return /^etc\/gmt[+-]/.test(s.tz) ? formatTimezone(zone.current.offset, ':') : zone.name
+  return /^(?:etc\/gmt[+-]|utc\/)/.test(s.tz) ? formatTimezone(zone.current.offset, ':') : zone.name
 }
 
 const inputTimezone = (input: unknown): string | undefined => {
