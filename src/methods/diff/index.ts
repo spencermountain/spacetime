@@ -13,6 +13,7 @@ const scales: Record<string, [string, number]> = {
   seasons: ['months', 3],
   decades: ['years', 10],
   centurys: ['years', 100],
+  centuries: ['years', 100],
   millenniums: ['years', 1000],
   fortnights: ['weeks', 2],
   quarterhours: ['minutes', 15]
