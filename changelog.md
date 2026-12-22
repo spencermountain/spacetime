@@ -9,6 +9,7 @@ This project follows semVer, where:
 
 - **[fix]** - .every() over DST-change #550
 - **[new]** - .diff() millennium, fortnight and quarterHour units #551
+- **[fix]** - .isSame() returned null for the quarterHour unit
 
 -->
 
