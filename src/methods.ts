@@ -12,7 +12,7 @@ import timezone from './timezone/index.ts'
 import findTz from './timezone/find.ts'
 import handleInput from './input/index.ts'
 import { isLeapYear, getUnit, isUnitKey, normalize } from './fns.ts'
-import { short, long } from './data/days.ts'
+import { find } from './data/days.ts'
 import type { Spacetime, SpacetimeInput, TimezoneMeta, TimeUnit, GetSet } from './types/index.ts'
 const units = ['century', 'decade', 'year', 'month', 'date', 'day', 'hour', 'minute', 'second', 'millisecond'] as const
 
@@ -239,10 +239,7 @@ const methods = {
     if (typeof input === 'string') {
       // accept 'wednesday'
       input = input.toLowerCase().trim()
-      let num = short().indexOf(input)
-      if (num === -1) {
-        num = long().indexOf(input)
-      }
+      let num = find(input)
       if (num === -1) {
         num = 1 //go back to default
       }

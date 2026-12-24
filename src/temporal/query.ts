@@ -1,6 +1,6 @@
 import { fieldNumber, direction, clockField, asMain, type ClockFields } from './_lib.ts'
 import { long as months } from '../data/months.ts'
-import { long as days, short as shortDays, aliases } from '../data/days.ts'
+import { long as days, find as findDay, aliases } from '../data/days.ts'
 import parseTime from '../input/formats/parseTime.ts'
 import type Spacetime from './spacetime.ts'
 import type { Units } from '../../types/temporal-types.js'
@@ -43,10 +43,7 @@ const query = {
     }
     if (typeof value === 'string') {
       const name = value.toLowerCase()
-      value = aliases[name] == null ? days().indexOf(name) : aliases[name]
-      if (value === -1) {
-        value = shortDays().indexOf(name)
-      }
+      value = aliases[name] == null ? findDay(name) : aliases[name]
     }
     if (!Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > 6) {
       throw new RangeError('Invalid weekday')
@@ -146,10 +143,7 @@ const query = {
   weekStart(value?: number | string) {
     if (typeof value === 'string') {
       const name = value.trim().toLowerCase()
-      value = days().indexOf(name)
-      if (value === -1) {
-        value = shortDays().indexOf(name)
-      }
+      value = findDay(name)
     }
     if (Number.isInteger(value) && value >= 0 && value < 7) {
       this._weekStart = value
