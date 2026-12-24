@@ -7,7 +7,7 @@ import { validate, parseYear, parseMonth, gmtOffset, type Parser } from './_pars
 const parsers: Parser[] = [
   //mm/dd/yyyy or mm/dd/yy - "6/28/2019, 12:26:14 PM"
   {
-    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}:[0-9]{2}:?[0-9]{0,2} ?(am|pm|gmt)?)?$/i,
+    reg: /^([0-9]{1,2})[-/.]([0-9]{1,2})(?:[\-/.]([0-9]{4}|[0-9]{2}))?( [0-9]{1,2}(?::[0-9]{2}:?[0-9]{0,2} ?(?:am|pm|gmt)?| ?[ap]m))?$/i,
     parse: (arr, s) => {
       let month = parseInt(arr[1], 10) - 1
       let date = parseInt(arr[2], 10)
