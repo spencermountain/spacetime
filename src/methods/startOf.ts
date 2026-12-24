@@ -127,6 +127,13 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
     const decade = Math.trunc(year / 100) * 100
     s = s.year(decade)
     return s
+  },
+  millennium: (s: Spacetime) => {
+    s = s.startOf('year')
+    const year = s.year()
+    const millennium = Math.trunc(year / 1000) * 1000
+    s = s.year(millennium)
+    return s
   }
 }
 units.date = units.day
