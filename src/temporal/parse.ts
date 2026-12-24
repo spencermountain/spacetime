@@ -1,6 +1,7 @@
 import normalizeTimezone from './timezone.ts'
 import parsers from '../input/formats/index.ts'
 import parseTime from '../input/formats/parseTime.ts'
+import { splitOffset } from '../input/formats/parseOffset.ts'
 import normalize from '../input/normalize.ts'
 import namedDates from '../input/named-dates.ts'
 import { fields, temporal, fieldValues, asMain } from './_lib.ts'
@@ -122,10 +123,14 @@ const parse = (s: Spacetime, input: Input, given = false): Spacetime => {
     }
     // Collect wall-clock fields before resolving a gap or repeated hour once.
     s._pending = s._value.toPlainDateTime()
+    const { str: local, offset } = splitOffset(str)
     for (let i = 0; i < parsers.length; i++) {
-      const match = str.match(parsers[i].reg)
+      const match = local.match(parsers[i].reg)
       if (match) {
         const parsed = parsers[i].parse(match, s)
+        if (parsed !== null) {
+          parsed.offset = parsed.offset || offset
+        }
         const named: { tz?: string } = {}
         const result = parsed === null ? null : apply(s, parsed, named)
         if (result && result.isValid()) {
