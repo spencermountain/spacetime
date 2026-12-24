@@ -224,38 +224,57 @@ const year = function (s: Spacetime, n: number | string): number {
   return s.epoch
 }
 
+// midnight on the monday of an iso week. Week 1 holds jan 4th
+const isoWeekStart = (s: Spacetime, n: number): Spacetime => {
+  s = s.month(0)
+  s = s.date(4)
+  s = s.day(1, false) // go backwards to monday
+  return s.add(n - 1, 'weeks').startOf('day')
+}
+
+// midnight on the sunday of a us week. Week 1 holds jan 1st
+const usWeekStart = (s: Spacetime, n: number): Spacetime => {
+  s = s.month(0)
+  s = s.date(1)
+  s = s.day(0, false) // go backwards to sunday
+  return s.add(n - 1, 'weeks').startOf('day')
+}
+
+// a week begins on another date each year, so look it up again in the year beside it
+const directWeek = (
+  s: Spacetime,
+  old: Spacetime,
+  n: number,
+  goFwd: boolean | undefined,
+  weekStart: typeof isoWeekStart
+): Spacetime => {
+  const start = weekStart(s, n)
+  if (goFwd === true && start.isBefore(old)) {
+    return weekStart(s.add(1, 'year'), n)
+  }
+  if (goFwd === false && start.isAfter(old)) {
+    return weekStart(s.minus(1, 'year'), n)
+  }
+  return start
+}
+
 // (unlike the other setters, this returns a new instance)
 const week = function (s: Spacetime, n: number | string, goFwd?: boolean): Spacetime {
   const old = s.clone()
   n = validate(n)
-
-  // don't set week=1, if we're already week=1 in late december
-  // because this could send us to another year
-  if (n === 1) {
-    if (s.month() === 11 && s.date() >= 29) {
-      if (s.week() === 1) {
-        return s
-      }
+  // late december can already be week 1 of next year - stay in that week
+  if (n === 1 && s.month() === 11 && s.week() === 1) {
+    if (goFwd === undefined) {
+      return s
     }
+    s = s.year(s.year() + 1)
   }
   // jan 1st-3rd can belong to week 52/53 of the previous year
   // so asking for that week should stay in it, not jump a year ahead
   if (n >= 52 && s.month() === 0 && s.week() >= 52) {
     s = s.year(s.year() - 1)
   }
-
-  // get the first week of the year
-  s = s.month(0)
-  s = s.date(1)
-  s = s.day(1, false)//go backwards to monday
-  // did we go back too far?
-  if (s.month() === 11 && s.date() < 29) {
-    s = s.add(1, 'week')
-  }
-  n -= 1 //1-based
-  s = s.add(n, 'weeks')
-  s = fwdBkwd(s, old, goFwd, 'year') // specify direction
-  return s
+  return directWeek(s, old, n, goFwd, isoWeekStart)
 }
 
 // us week: weeks start sunday, week 1 holds jan 1st
@@ -266,12 +285,7 @@ const usWeek = function (s: Spacetime, n: number | string, goFwd?: boolean): Spa
   if (n === 1 && s.month() === 11 && s.usWeek() === 1) {
     s = s.year(s.year() + 1)
   }
-  s = s.month(0)
-  s = s.date(1)
-  s = s.day(0, false) // go backwards to sunday
-  s = s.add(n - 1, 'weeks')
-  s = fwdBkwd(s, old, goFwd, 'year')
-  return s
+  return directWeek(s, old, n, goFwd, usWeekStart)
 }
 
 const dayOfYear = function (s: Spacetime, n: number | string, goFwd?: boolean): number {
