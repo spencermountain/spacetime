@@ -1,3 +1,8 @@
+import { parseYear } from './formats/_parsers.ts'
+
+// '14-Mar-21' or 'Mar 14, 21', maybe with a time after it
+const shortYear = /^([\s,]*(?:[0-9]{1,2}[-/., ]+[a-z]+|[a-z]+[-/., ]+[0-9]{1,2})[-/., ]+)([0-9]{2})(?=,? +[0-9]|\s*$)/i
+
 //little cleanup..
 const normalize = function (str: string): string {
   // remove all day-names
@@ -6,6 +11,8 @@ const normalize = function (str: string): string {
   str = str.replace(/([0-9])(th|rd|st|nd)/, '$1')
   // ISO 8601 allows a comma before the fraction of a second - '10:30:15,5'
   str = str.replace(/([0-9]{1,2}:[0-9]{2}:[0-9]{2}),([0-9])/g, '$1.$2')
+  // spell-out a two-digit year, so it is not read as an hour
+  str = str.replace(shortYear, (_, date, year) => date + parseYear(year))
   str = str.replace(/,/g, '')
   str = str.replace(/ +/g, ' ').trim()
   return str
