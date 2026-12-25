@@ -65,6 +65,8 @@ const methods = {
     if (str !== undefined) {
       const s = this.clone()
       str = str.toLowerCase().trim()
+      // turn 'p.m.' into 'pm', like normalize() does for inputs
+      str = str.replace(/([ap])\.m\.?/, '$1m')
       s.epoch = _time(s, str, goFwd)
       return s
     }
