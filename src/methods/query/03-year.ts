@@ -175,6 +175,8 @@ const methods = {
     if (input !== undefined) {
       // setter
       let s = this.clone()
+      // accept 'Winter' or ' winter ', like the hour12 setter
+      input = String(input).trim().toLowerCase()
       for (let i = 0; i < seasons[hem].length; i++) {
         if (input === seasons[hem][i][0]) {
           s = s.month(seasons[hem][i][1])
