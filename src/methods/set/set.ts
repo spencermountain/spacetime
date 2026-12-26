@@ -167,7 +167,9 @@ const month = function (s: Spacetime, n: number | string, goFwd?: boolean): numb
     if (n === 'sept') {
       n = 'sep'
     }
-    n = mapping()[n]
+    const num = mapping()[n]
+    // '3' is april, the same as 3
+    n = num === undefined && /^[0-9]+$/.test(n) ? Number(n) : num
   }
   n = validate(n)
   //don't go past december
