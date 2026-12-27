@@ -25,6 +25,10 @@ const scales: Record<string, [string, number]> = {
 // the whole table of differences, or just one unit
 function main(a: Spacetime, d: SpacetimeInput, unit?: TimeUnit) {
   let b: Spacetime = beADate(d, a)
+  // compare in the receiver's timezone, even when reversed
+  if (b.tz !== a.tz) {
+    b = b.goto(a.tz)
+  }
   //reverse values, if necessary
   let reversed = false
   if (a.isAfter(b)) {
