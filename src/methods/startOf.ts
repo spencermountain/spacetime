@@ -23,7 +23,7 @@ const firstMidnight = (s: Spacetime): Spacetime => {
   return s
 }
 
-const startsAtMidnight = new Set(['day', 'week', 'month', 'quarter', 'season', 'year'])
+const startsAtMidnight = new Set(['date', 'week', 'month', 'quarter', 'season', 'year'])
 const midnight = { hour: 0, minute: 0, second: 0, millisecond: 0 }
 
 const units: Record<string, (s: Spacetime) => Spacetime> = {
@@ -171,12 +171,10 @@ const endOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
     } else {
       s = s.add(1, unit)
     }
-    if (unit === 'date') {
-      // A skipped midnight may have moved the previous day's start to 1am.
+    if (startsAtMidnight.has(unit)) {
+      // A skipped midnight may have moved this one's start to 1am,
+      // or the next one may begin at a repeated midnight.
       s = units.date(s)
-    } else if (startsAtMidnight.has(unit)) {
-      // the next one may begin at a repeated midnight
-      s = firstMidnight(s)
     }
     s = s.subtract(1, 'millisecond')
     return s
@@ -193,12 +191,9 @@ const bounds = (a: Spacetime, unit: TimeUnit): [Spacetime, Spacetime] => {
   const start = units[name](a.clone())
   // (a half-hour dst change makes an hour last 30 or 90 minutes, as in endOf)
   let end = name === 'hour' ? ceil(start.add(1, 'millisecond'), name) : start.add(1, name as TimeUnit)
-  if (name === 'date') {
-    // A skipped midnight may have moved the previous day's start to 1am.
+  if (startsAtMidnight.has(name)) {
+    // (a skipped or repeated midnight, as in endOf)
     end = units.date(end)
-  } else if (startsAtMidnight.has(name)) {
-    // the next one may begin at a repeated midnight
-    end = firstMidnight(end)
   }
   end.epoch -= 1
   return [start, end]
