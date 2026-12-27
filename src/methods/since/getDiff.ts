@@ -15,9 +15,6 @@ function getDiff(a: Spacetime, b: Spacetime) {
     seconds: 0
   }
   ;(Object.keys(diff) as TimeUnit[]).forEach((unit) => {
-    if (earlier.isSame(later, unit)) {
-      return
-    }
     let max = earlier.diff(later, unit)
     let next = earlier.add(max, unit)
     // a dst-fold can land the walk just-past the target - back off one
