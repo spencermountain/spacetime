@@ -315,3 +315,18 @@ test('hour12 distinguishes noon and midnight', t => {
   t.equal(s.iso(), '2026-01-15T09:30:45.123Z', 'original unchanged')
   t.end()
 })
+
+test('month as a numeric string', (t) => {
+  // like the values of a form
+  t.equal(spacetime({ year: '2026', month: '3', date: '5' }, 'UTC').format('iso-short'), '2026-04-05', 'object input')
+  t.equal(spacetime(['2026', '3', '5'], 'UTC').format('iso-short'), '2026-04-05', 'array input')
+  const s = spacetime('2026-07-31', 'UTC')
+  for (let i = 0; i < 12; i++) {
+    t.equal(s.month(String(i)).iso(), s.month(i).iso(), `month('${i}') is month(${i})`)
+  }
+  t.equal(s.month(' 03 ').month(), 3, 'padded')
+  t.equal(s.month('3', true).format('iso-short'), '2027-04-30', 'goes forward')
+  t.equal(s.json({ month: '3' }).month(), 3, 'json setter')
+  t.equal(s.month('foo').iso(), s.iso(), 'unknown names are still ignored')
+  t.end()
+})
