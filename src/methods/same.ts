@@ -46,6 +46,9 @@ const print: Record<string, (s: Spacetime) => string | number> = {
   },
   century: (s: Spacetime) => {
     return s.startOf('century').year()
+  },
+  millennium: (s: Spacetime) => {
+    return s.startOf('millennium').year()
   }
 }
 

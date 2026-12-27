@@ -5,7 +5,7 @@ import type { TimeUnit } from '../../src/types/index.ts'
 test('progress includes decade and century', (t) => {
   const s = spacetime('2024-01-15T14:37:12.345', 'UTC')
   const obj = s.progress()
-  t.deepEqual(Object.keys(obj), ['century', 'decade', 'year', 'season', 'quarter', 'month', 'week', 'day', 'quarterHour', 'hour', 'minute'], 'units, largest first')
+  t.deepEqual(Object.keys(obj), ['millennium', 'century', 'decade', 'year', 'season', 'quarter', 'month', 'week', 'day', 'quarterHour', 'hour', 'minute'], 'units, largest first')
   t.equal(obj.decade, 0.4, 'decade')
   t.equal(obj.century, 0.24, 'century')
   t.equal(s.progress('decade'), 0.4, 'decade by name')

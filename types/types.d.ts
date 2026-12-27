@@ -389,6 +389,8 @@ export interface TimezoneMeta {
 
 export interface Progress {
   /** Progress of value from 0-1 */
+  millennium: number
+  /** Progress of value from 0-1 */
   century: number
   /** Progress of value from 0-1 */
   decade: number
