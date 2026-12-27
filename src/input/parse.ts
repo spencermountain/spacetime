@@ -1,5 +1,5 @@
 import parsers from './formats/index.ts'
-import { offsetHours } from './formats/parseOffset.ts'
+import { offsetHours, splitOffset } from './formats/parseOffset.ts'
 import { fixedName } from '../timezone/fixed.ts'
 import parseTime from './formats/parseTime.ts'
 import walkTo from '../methods/set/walk.ts'
@@ -68,12 +68,14 @@ const parseString = function (s: Spacetime, input: string, given = false): Space
     s.epoch = null
     return s
   }
+  const { str, offset } = splitOffset(input)
   //try each text-parse template, use the first good result
   for (let i = 0; i < parsers.length; i++) {
-    const m = input.match(parsers[i].reg)
+    const m = str.match(parsers[i].reg)
     if (m) {
       const parsed = parsers[i].parse(m, s)
       if (parsed !== null) {
+        parsed.offset = parsed.offset || offset
         const res = apply(s.clone(), parsed, given)
         if (res.isValid()) {
           return res

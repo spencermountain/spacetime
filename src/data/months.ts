@@ -29,16 +29,16 @@ let longMonths = [
   'december'
 ]
 
-// month-name -> month-number
+// month-name -> month-number. names are lowercase here, i18n ones can have capitals, like 'Oktober'
 function buildMapping(): Record<string, number> {
   const obj: Record<string, number> = {
     sep: 8 //support this format
   }
   for (let i = 0; i < shortMonths.length; i++) {
-    obj[shortMonths[i]] = i
+    obj[shortMonths[i].toLowerCase()] = i
   }
   for (let i = 0; i < longMonths.length; i++) {
-    obj[longMonths[i]] = i
+    obj[longMonths[i].toLowerCase()] = i
   }
   return obj
 }

@@ -1,5 +1,5 @@
 import { date as _date } from '../set/set.ts'
-import { aliases, short, long } from '../../data/days.ts'
+import { aliases, find, long } from '../../data/days.ts'
 import walkTo from '../set/walk.ts'
 import type { Spacetime, GetSet } from '../../types/index.ts'
 
@@ -33,10 +33,7 @@ const methods = {
       if (aliases.hasOwnProperty(input)) {
         want = aliases[input]
       } else if (Number.isNaN(want)) {
-        want = short().indexOf(input)
-        if (want === -1) {
-          want = long().indexOf(input)
-        }
+        want = find(input)
         if (want === -1) {
           return original
         }
