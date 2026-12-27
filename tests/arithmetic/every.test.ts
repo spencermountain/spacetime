@@ -87,3 +87,11 @@ test('every returns exact boundaries for short ranges', (t) => {
   })
   t.end()
 })
+
+test('every still returns results for a range shorter than one step', (t) => {
+  const a = spacetime('2024-01-01T00:10', 'UTC')
+  t.equal(a.every('quarterHour', a.add(10, 'minutes')).length, 1, 'quarterHour')
+  t.equal(a.every('fortnight', a.add(10, 'days')).length, 1, 'fortnight')
+  t.equal(a.every('millennium', a.add(10, 'years')).length, 1, 'millennium')
+  t.end()
+})

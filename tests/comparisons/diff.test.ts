@@ -197,3 +197,17 @@ test('diff months after a clamped month-end', (t) => {
   t.equal(a.diff(b, 'months'), 22, 'across a leap february')
   t.end()
 })
+
+test('diff in units that are a multiple of another unit', (t) => {
+  const a = spacetime('1000-01-01', 'UTC')
+  const b = spacetime('3100-01-01', 'UTC')
+  t.equal(a.diff(b, 'millennium'), 2, 'millennium')
+  t.equal(b.diff(a, 'millenniums'), -2, 'millenniums reversed')
+
+  const c = spacetime('2024-01-01T00:00', 'UTC')
+  const d = spacetime('2024-02-05T01:40', 'UTC')
+  t.equal(c.diff(d, 'fortnight'), 2, 'fortnight')
+  t.equal(c.diff(c.add(100, 'minutes'), 'quarterHour'), 6, 'quarterHour')
+  t.equal(c.diff(c.add(10, 'minutes'), 'quarter-hour'), 0, 'less than one quarter-hour')
+  t.end()
+})

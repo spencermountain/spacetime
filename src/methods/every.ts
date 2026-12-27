@@ -33,7 +33,9 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
     end = tmp
   }
   //prevent going beyond end if unit/stepCount > than the range
-  if (start.diff(end, unit) < stepCount) {
+  //(these units have no such limit - a shorter range can still hold a result)
+  const unbounded = ['quarterhour', 'fortnight', 'millennium']
+  if (!unbounded.includes(unit) && start.diff(end, unit) < stepCount) {
     return []
   }
   //support 'every wednesday'

@@ -5,8 +5,12 @@ This project follows semVer, where:
 - **[patch]** is a bugfix
 
 <!--
-### 17.0.0 [Unreleased]
+### 17.20.1 [Unreleased]
 
+- **[fix]** - .every() over DST-change #550
+- **[new]** - .diff() millennium, fortnight and quarterHour units #551
+- **[fix]** - .isSame() returned null for the quarterHour unit
+- **[new]** - utc/gmt±N offsets in Temporal #552
 
 -->
 
