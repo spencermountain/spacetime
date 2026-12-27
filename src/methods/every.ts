@@ -1,16 +1,10 @@
 import { normalize } from '../fns.ts'
-import { short, long } from '../data/days.ts'
+import { find } from '../data/days.ts'
 import type { Spacetime, SpacetimeInput, TimeUnit } from '../types/index.ts'
 
 //is it 'wednesday'?
 const isDay = function (unit: TimeUnit): boolean {
-  if (short().find((s) => s === unit)) {
-    return true
-  }
-  if (long().find((s) => s === unit)) {
-    return true
-  }
-  return false
+  return find(unit) !== -1
 }
 
 // return a list of the weeks/months/days between a -> b

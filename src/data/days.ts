@@ -9,6 +9,12 @@ export function set(i18n: I18n['days']): void {
   shortDays = i18n.short || shortDays
   longDays = i18n.long || longDays
 }
+// weekday-name -> weekday-number, or -1. i18n names can have capitals, like 'Montag'
+export function find(name: string): number {
+  const isName = (day: string): boolean => day.toLowerCase() === name
+  const num = shortDays.findIndex(isName)
+  return num === -1 ? longDays.findIndex(isName) : num
+}
 export const aliases: Record<string, number> = {
   mo: 1,
   tu: 2,
