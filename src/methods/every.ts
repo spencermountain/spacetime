@@ -1,5 +1,6 @@
 import { normalize } from '../fns.ts'
 import { find } from '../data/days.ts'
+import ceil from './ceil.ts'
 import type { Spacetime, SpacetimeInput, TimeUnit } from '../types/index.ts'
 
 //is it 'wednesday'?
@@ -34,9 +35,9 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
   }
   //support 'every wednesday'
   let d = start.clone()
-  const calendar = unit === 'date' || unit === 'week'
   if (isDay(unit)) {
-    d = d.next(unit)
+    // the first of these weekdays that begins on or after the start
+    d = ceil(d, 'date').day(unit, true).startOf('day')
     unit = 'week'
   } else {
     const first = d.startOf(unit)
@@ -44,6 +45,7 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
       d = d.next(unit)
     }
   }
+  const calendar = unit === 'date' || unit === 'week'
   //okay, actually start doing it
   const result = []
   for (; d.isBefore(end);) {
