@@ -34,6 +34,12 @@ const walk = (s: Spacetime, n: number, fn: DateGetter, unit: TimeUnit, previous:
   const halfStep = ms[unit] / 2
   while (s.d[fn]() < n) {
     s.epoch += halfStep
+    // DST gap: n was skipped at the end of the day, like 11pm in Nuuk.
+    // stay just before it, instead of passing into the next day
+    if (previous !== null && startUnit !== s.d[previous]()) {
+      s.epoch -= halfStep
+      break
+    }
   }
 
   while (s.d[fn]() > n) {
