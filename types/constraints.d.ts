@@ -27,6 +27,7 @@ export type TimeUnit =
   | 'hours'
   | 'days'
   | 'weeks'
+  | 'fortnights'
   | 'months'
   | 'quarters'
   | 'seasons'

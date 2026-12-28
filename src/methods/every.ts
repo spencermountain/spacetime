@@ -1,3 +1,4 @@
+import { isBoundary } from './startOf.ts'
 import { normalize } from '../fns.ts'
 import { find } from '../data/days.ts'
 import ceil from './ceil.ts'
@@ -15,7 +16,15 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
     return []
   }
   //cleanup unit param
+  const inputUnit = unit
   unit = normalize(unit)
+  const weekday = isDay(unit)
+  if (!weekday && !isBoundary(unit) && unit !== 'millisecond' && unit !== 'weekend') {
+    if (start.silent === false) {
+      console.warn(`Warn: unsupported every unit "${inputUnit}"`) // eslint-disable-line no-console
+    }
+    return []
+  }
   //cleanup to param
   let end = start.clone().set(to)
   if (!start.isValid() || !end.isValid()) {
@@ -35,7 +44,7 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
   }
   //support 'every wednesday'
   let d = start.clone()
-  if (isDay(unit)) {
+  if (weekday) {
     // the first of these weekdays that begins on or after the start
     d = ceil(d, 'date').day(unit, true).startOf('day')
     unit = 'week'
@@ -45,13 +54,13 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
       d = d.next(unit)
     }
   }
-  const calendar = unit === 'date' || unit === 'week'
+  const calendar = unit === 'date' || unit === 'week' || unit === 'fortnight'
   //okay, actually start doing it
   const result = []
   for (; d.isBefore(end);) {
     result.push(d)
     let next = d.add(stepCount, unit)
-    // A skipped midnight can start a day or week at 1am. Don't carry that hour forward.
+    // A skipped midnight can start a calendar interval at 1am. Don't carry that hour forward.
     if (calendar && d.hour() !== 0) {
       next = next.startOf('day')
     }

@@ -276,8 +276,7 @@ const methods = {
       return this.year(year)
     }
     // century getter
-    let num = this.startOf('century').year()
-    num = Math.floor(num / 100)
+    const num = Math.trunc(this.year() / 100)
     if (num < 0) {
       return num - 1
     }

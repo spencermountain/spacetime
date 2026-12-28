@@ -32,6 +32,9 @@ const confirm = (s: Spacetime, tmp: Spacetime, unit: TimeUnit): Spacetime => {
 
 // allow specifying setter direction
 const fwdBkwd = function (s: Spacetime, old: Spacetime, goFwd: boolean | undefined, unit: TimeUnit): Spacetime {
+  if (s.epoch === null) {
+    return s
+  }
   if (goFwd === true && s.isBefore(old)) {
     s = s.add(1, unit)
   } else if (goFwd === false && s.isAfter(old)) {
@@ -91,6 +94,9 @@ const hours = function (s: Spacetime, n: number | string, goFwd?: boolean): numb
   walkTo(s, {
     hour: n
   })
+  if (s.epoch === null) {
+    return null
+  }
   confirm(s, old, 'minute')
   s = fwdBkwd(s, old, goFwd, 'day') // specify direction
   return s.epoch

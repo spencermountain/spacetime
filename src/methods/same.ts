@@ -24,6 +24,9 @@ const print: Record<string, (s: Spacetime) => string | number> = {
     const start = s.startOf('week')
     return [start.year(), start.month(), start.date()].join('-')
   },
+  fortnight: (s: Spacetime) => {
+    return print.date(s.startOf('fortnight'))
+  },
   month: (s: Spacetime) => {
     return [s.year(), s.month()].join('-')
   },
@@ -75,7 +78,7 @@ const isSame = function (this: Spacetime, b: SpacetimeInput, unit: TimeUnit, tzA
 
   // Compare both dates using the caller's calendar boundaries.
   const alignZone = tzAware === true && a.tz !== other.tz
-  const alignWeek = name === 'week' && a._weekStart !== other._weekStart
+  const alignWeek = (name === 'week' || name === 'fortnight') && a._weekStart !== other._weekStart
   if (alignZone || alignWeek) {
     other = other.clone()
     if (alignZone) {
