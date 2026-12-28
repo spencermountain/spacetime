@@ -12,7 +12,11 @@ const reverseDiff = function (obj: Record<string, number>): Record<string, numbe
 const scales: Record<string, [string, number]> = {
   seasons: ['months', 3],
   decades: ['years', 10],
-  centurys: ['years', 100]
+  centurys: ['years', 100],
+  centuries: ['years', 100],
+  millenniums: ['years', 1000],
+  fortnights: ['weeks', 2],
+  quarterhours: ['minutes', 15]
 }
 
 // this method counts a total # of each unit, between a, b.
@@ -21,6 +25,10 @@ const scales: Record<string, [string, number]> = {
 // the whole table of differences, or just one unit
 function main(a: Spacetime, d: SpacetimeInput, unit?: TimeUnit) {
   let b: Spacetime = beADate(d, a)
+  // compare in the receiver's timezone, even when reversed
+  if (b.tz !== a.tz) {
+    b = b.goto(a.tz)
+  }
   //reverse values, if necessary
   let reversed = false
   if (a.isAfter(b)) {
@@ -44,7 +52,7 @@ function main(a: Spacetime, d: SpacetimeInput, unit?: TimeUnit) {
     if (unit === 'dates') {
       unit = 'days'
     }
-    // whole seasons, decades and centuries are counted from the months and years
+    // these units are whole multiples of another unit
     if (Object.prototype.hasOwnProperty.call(scales, unit)) {
       const [base, size] = scales[unit]
       return Math.trunc(obj[base] / size) || 0 // (avoid a negative zero)

@@ -5,10 +5,31 @@ This project follows semVer, where:
 - **[patch]** is a bugfix
 
 <!--
-### 17.0.0 [Unreleased]
-
+### 17.20.1 [Unreleased]
 
 -->
+
+### 7.20.1 [Dec 2026]
+
+- **[fix]** - potential inf-loop via fractional inputs [GHSA-hcw4-648f-j8cm](https://github.com/spencermountain/spacetime/security/advisories/GHSA-hcw4-648f-j8cm)
+- **[fix]** - DST edge-cases:
+  - **[fix]** - skipped-midnight days in `.every()`, `.hour()`, `.endOf('week')` #550 #555 #569
+  - **[fix]** - `.add()` landing on a skipped hour, `.since()` over a repeated hour #571 #568
+  - **[fix]** - parsing afternoon times on the spring-forward day #573
+- **[fix]** - input string-parsing:
+  - **[fix]** - offsets after a space, Intl-style `at` and `p.m.`, `.ics` dates without separators #556 #557 #565
+  - **[fix]** - `14th of March`, two-digit years beside a text month, `6/28/2019 5pm` #559 #558 #560
+  - **[fix]** - capitalised i18n day/month names,
+- **[fix]** - setters:
+  - **[fix]** - `.time('5 p.m.')`, `.season('Winter')`, `.month('3')` #566 #567 #570
+  - **[fix]** - `.week(n, dir)` lands on the start of the asked week #554
+- **[new]** - units:
+  - **[new]** - `millennium` in `.startOf()`/`.endOf()`/`.isSame()` #564
+  - **[new]** - `millennium`, `fortnight`, `quarterHour` in `.diff()`, `quarterHour` in `.isSame()` #551 #553
+- **[fix]** - `.every('wednesday')` finds the weekday #562
+- **[fix]** - `.diff()` across timezones uses the receiver's timezone #572
+- **[fix]** - `utc/gmt±N` zones in Temporal #552
+- **[change]** - support internally-created years up to 9999 #561 #574
 
 ### 7.20.0 [Dec 2026]
 

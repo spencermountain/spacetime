@@ -26,8 +26,8 @@ all have identical input or invalid-value handling.
 `weeks`, `days`, `hours`, `minutes`, `seconds`, and `milliseconds`. These are
 alternative measurements, not components to sum. `diff(other, unit)` returns
 one integer total; the sign is positive when `other` is later. It also accepts
-`season`, `decade`, and `century`, counted as whole groups of 3 months, 10 years,
-and 100 years.
+`quarterHour`, `fortnight`, `season`, `decade`, `century`, and `millennium`, counted
+as whole groups of 15 minutes, 2 weeks, 3 months, 10 years, 100 years, and 1000 years.
 
 ## Human-readable differences
 

@@ -29,6 +29,9 @@ const roundTo = (s: Spacetime, subunit: TimeUnit, forward: boolean) => {
 }
 
 const addFraction = (s: Spacetime, num: number, unit: TimeUnit) => {
+  if (unit === 'fortnight') {
+    return s.add(num * 2, 'week')
+  }
   if (Object.prototype.hasOwnProperty.call(years, unit)) {
     return s.add(num * years[unit], 'year')
   }

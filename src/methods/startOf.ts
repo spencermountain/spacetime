@@ -1,3 +1,4 @@
+import isSecondWeek from './_lib/fortnight.ts'
 import seasons from '../data/seasons.ts'
 import quarters from '../data/quarters.ts'
 import ms from '../data/milliseconds.ts'
@@ -23,7 +24,7 @@ const firstMidnight = (s: Spacetime): Spacetime => {
   return s
 }
 
-const startsAtMidnight = new Set(['day', 'week', 'month', 'quarter', 'season', 'year'])
+const startsAtMidnight = new Set(['date', 'week', 'fortnight', 'month', 'quarter', 'season', 'year'])
 const midnight = { hour: 0, minute: 0, second: 0, millisecond: 0 }
 
 const units: Record<string, (s: Spacetime) => Spacetime> = {
@@ -78,6 +79,13 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
     walkTo(s, midnight)
     return firstMidnight(s)
   },
+  fortnight: (s: Spacetime) => {
+    const week = units.week(s)
+    if (isSecondWeek(week.year(), week.month(), week.date())) {
+      return week.subtract(1, 'week').startOf('day')
+    }
+    return week
+  },
   month: (s: Spacetime) => {
     walkTo(s, { date: 1, ...midnight })
     return firstMidnight(s)
@@ -123,13 +131,19 @@ const units: Record<string, (s: Spacetime) => Spacetime> = {
   century: (s: Spacetime) => {
     s = s.startOf('year')
     const year = s.year()
-    // near 0AD goes '-1 | +1'
-    const decade = Math.trunc(year / 100) * 100
-    s = s.year(decade)
+    s = s.year(Math.floor(year / 100) * 100)
+    return s
+  },
+  millennium: (s: Spacetime) => {
+    s = s.startOf('year')
+    const year = s.year()
+    const millennium = Math.floor(year / 1000) * 1000
+    s = s.year(millennium)
     return s
   }
 }
 units.date = units.day
+const isBoundary = (unit: string) => Object.hasOwn(units, unit)
 
 const startOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
   let s = a.clone()
@@ -137,7 +151,7 @@ const startOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
     return s
   }
   const name: string = normalize(unit)
-  if (Object.prototype.hasOwnProperty.call(units, name)) {
+  if (isBoundary(name)) {
     return units[name](s)
   }
   if (name === 'summer' || name === 'winter') {
@@ -154,7 +168,7 @@ const endOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
     return s
   }
   unit = normalize(unit)
-  if (Object.prototype.hasOwnProperty.call(units, unit)) {
+  if (isBoundary(unit)) {
     // go to beginning, go to next one, step back 1ms
     s = units[unit](s) // startof
     if (unit === 'hour') {
@@ -164,12 +178,10 @@ const endOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
     } else {
       s = s.add(1, unit)
     }
-    if (unit === 'date') {
-      // A skipped midnight may have moved the previous day's start to 1am.
+    if (startsAtMidnight.has(unit)) {
+      // A skipped midnight may have moved this one's start to 1am,
+      // or the next one may begin at a repeated midnight.
       s = units.date(s)
-    } else if (startsAtMidnight.has(unit)) {
-      // the next one may begin at a repeated midnight
-      s = firstMidnight(s)
     }
     s = s.subtract(1, 'millisecond')
     return s
@@ -180,20 +192,18 @@ const endOf = (a: Spacetime, unit: TimeUnit): Spacetime => {
 // (the same results as startOf and endOf, for around half the work)
 const bounds = (a: Spacetime, unit: TimeUnit): [Spacetime, Spacetime] => {
   const name: string = normalize(unit)
-  if (!a.isValid() || !Object.prototype.hasOwnProperty.call(units, name)) {
+  if (!a.isValid() || !isBoundary(name)) {
     return [startOf(a, unit), endOf(a, unit)]
   }
   const start = units[name](a.clone())
   // (a half-hour dst change makes an hour last 30 or 90 minutes, as in endOf)
   let end = name === 'hour' ? ceil(start.add(1, 'millisecond'), name) : start.add(1, name as TimeUnit)
-  if (name === 'date') {
-    // A skipped midnight may have moved the previous day's start to 1am.
+  if (startsAtMidnight.has(name)) {
+    // (a skipped or repeated midnight, as in endOf)
     end = units.date(end)
-  } else if (startsAtMidnight.has(name)) {
-    // the next one may begin at a repeated midnight
-    end = firstMidnight(end)
   }
   end.epoch -= 1
   return [start, end]
 }
-export { startOf, endOf, bounds }
+
+export { startOf, endOf, bounds, isBoundary }

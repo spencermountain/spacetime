@@ -1,3 +1,4 @@
+import { normalize } from '../fns.ts'
 import type { Spacetime, SpacetimeInput, TimeUnit } from '../types/index.ts'
 //make a string, for easy comparison between dates
 const print: Record<string, (s: Spacetime) => string | number> = {
@@ -10,6 +11,9 @@ const print: Record<string, (s: Spacetime) => string | number> = {
   minute: (s: Spacetime) => {
     return [s.year(), s.month(), s.date(), s.hour(), s.minute()].join('-')
   },
+  quarterhour: (s: Spacetime) => {
+    return [s.year(), s.month(), s.date(), s.hour(), Math.floor(s.minute() / 15)].join('-')
+  },
   hour: (s: Spacetime) => {
     return [s.year(), s.month(), s.date(), s.hour()].join('-')
   },
@@ -19,6 +23,9 @@ const print: Record<string, (s: Spacetime) => string | number> = {
   week: (s: Spacetime) => {
     const start = s.startOf('week')
     return [start.year(), start.month(), start.date()].join('-')
+  },
+  fortnight: (s: Spacetime) => {
+    return print.date(s.startOf('fortnight'))
   },
   month: (s: Spacetime) => {
     return [s.year(), s.month()].join('-')
@@ -42,6 +49,9 @@ const print: Record<string, (s: Spacetime) => string | number> = {
   },
   century: (s: Spacetime) => {
     return s.startOf('century').year()
+  },
+  millennium: (s: Spacetime) => {
+    return s.startOf('millennium').year()
   }
 }
 
@@ -63,12 +73,12 @@ const isSame = function (this: Spacetime, b: SpacetimeInput, unit: TimeUnit, tzA
   if (!a.isValid() || other == null || other.isValid == null || !other.isValid()) {
     return false
   }
-  //support 'seconds' aswell as 'second'
-  const name = unit.replace(/ies$/, 'y').replace(/s$/, '')
+  //support 'seconds' aswell as 'second', and 'quarterHour' like startOf() does
+  const name = normalize(unit)
 
   // Compare both dates using the caller's calendar boundaries.
   const alignZone = tzAware === true && a.tz !== other.tz
-  const alignWeek = name === 'week' && a._weekStart !== other._weekStart
+  const alignWeek = (name === 'week' || name === 'fortnight') && a._weekStart !== other._weekStart
   if (alignZone || alignWeek) {
     other = other.clone()
     if (alignZone) {

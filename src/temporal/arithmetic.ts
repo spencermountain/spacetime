@@ -1,3 +1,4 @@
+import isSecondWeek from '../methods/_lib/fortnight.ts'
 import addFraction from '../methods/_lib/fractional.ts'
 import type { TimeUnit } from '../types/index.ts'
 import { duration, unitName, isBoundary, asMain, type ClockFields } from './_lib.ts'
@@ -53,6 +54,13 @@ const arithmetic = {
       }
       return s._with(values)
     }
+    if (unit === 'fortnight') {
+      const week = s.startOf('week')
+      if (isSecondWeek(week.year(), week.month(), week.date())) {
+        return week.subtract(1, 'week').startOf('day')
+      }
+      return week
+    }
     if (unit === 'week') {
       return s.subtract((s.day() - s._weekStart + 7) % 7, 'day').startOf('day')
     }
@@ -74,9 +82,7 @@ const arithmetic = {
       values.month = 1
       values.day = 1
       const size = { year: 1, decade: 10, century: 100, millennium: 1000 }[unit]
-      // decades round down (-5 is in the -10s), like the main library; centuries keep its trunc
-      const round = unit === 'decade' ? Math.floor : Math.trunc
-      values.year = round(s.year() / size) * size
+      values.year = Math.floor(s.year() / size) * size
     } else if (unit !== 'day') {
       return s
     }

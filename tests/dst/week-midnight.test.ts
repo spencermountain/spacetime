@@ -48,3 +48,19 @@ test('end of a week before a skipped midnight', (t) => {
   t.equal(s.endOf('week').add(1, 'millisecond').iso(), '2027-03-28T01:00:00.000+03:00', 'next week starts at 1am')
   t.end()
 })
+
+test('end of a week that begins at a skipped midnight', (t) => {
+  pinZones(t)
+  for (const [zone, , gap, after] of cases) {
+    const start = spacetime(gap).goto(zone)
+    const s = start.add(2, 'days').weekStart(start.day())
+    t.equal(s.startOf('week').iso(), gap, `${zone} week starts at 1am`)
+    const end = s.endOf('week')
+    t.equal(end.add(1, 'millisecond').format('iso-short'), after, `${zone} next week starts on the next date`)
+    t.equal(end.format('{iso-short} {time-24}'), start.add(6, 'days').format('{iso-short} 23:59'), `${zone} ends at midnight`)
+    t.ok(end.isSame(s, 'week'), `${zone} ends in the same week`)
+    t.equal(end.epoch + 1, s.next('week').epoch, `${zone} next week begins right after`)
+    t.equal(end.progress('week'), 1, `${zone} progress is complete`)
+  }
+  t.end()
+})

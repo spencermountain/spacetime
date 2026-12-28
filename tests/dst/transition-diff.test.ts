@@ -29,3 +29,27 @@ test('fall-diff', (t) => {
   t.equal(after.epoch - before.epoch, 20 * 60000, '20 elapsed minutes')
   t.end()
 })
+
+// the clock reads the same an hour later
+test('fall-diff - an hour or more', (t) => {
+  useOldTz(spacetime(null, 'UTC'), t)
+  const before = spacetime('2020-11-01T01:30:00-05:00').goto('America/Chicago')
+  const after = spacetime('2020-11-01T01:30:00-06:00').goto('America/Chicago')
+  t.equal(before.time(), after.time(), 'same clock time')
+
+  let since = after.since(before)
+  t.equal(since.diff.hours, 1, 'one hour later')
+  t.equal(since.rounded, '1 hour ago', 'not now')
+  t.equal(since.direction, 'past', 'before is in the past')
+  t.equal(since.iso, 'P0Y0M0DT1H0M0S', 'iso duration')
+
+  since = before.since(after)
+  t.equal(since.diff.hours, -1, 'one hour earlier')
+  t.equal(since.rounded, 'in 1 hour', 'after is in the future')
+
+  since = before.since(after.add(15, 'minutes'))
+  t.equal(since.diff.hours, -1, 'an hour, and')
+  t.equal(since.diff.minutes, -15, 'fifteen minutes')
+  t.equal(since.precise, 'in 1 hour, 15 minutes', 'not 75 minutes')
+  t.end()
+})

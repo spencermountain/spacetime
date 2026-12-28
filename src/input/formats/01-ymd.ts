@@ -63,6 +63,21 @@ const parsers: Parser[] = [
     }
   }
 ,
+  // iso without separators, like in calendar files - "20150325", "20150325T122614Z"
+  {
+    reg: /^([0-9]{4})([0-9]{2})([0-9]{2})(?:T([0-9]{2})([0-9]{2})([0-9]{2})?(Z|[+-][0-9]{2}(?::?[0-9]{2})?)?)?$/i,
+    parse: (m) => {
+      const parts = {
+        year: Number(m[1]),
+        month: parseInt(m[2], 10) - 1,
+        date: Number(m[3])
+      }
+      if (validate(parts) === false) {
+        return null
+      }
+      return { parts, time: m[4] ? `${m[4]}:${m[5]}:${m[6] || '00'}` : '', offset: m[7] }
+    }
+  },
   // iso week-date "2017-W14-1", "2017W141", or "2017-W14" for its monday - with an optional time
   {
     reg: /^([0-9]{4})-?W([0-9]{2})(?:-?([1-7]))?(?:[T ]([0-9.:]+)(Z|[+-][0-9:]+)?)?$/i,
