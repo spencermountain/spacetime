@@ -22,3 +22,9 @@ test('year defaults can be zero without changing two-digit year handling', t => 
   t.equal(spacetime('02/28/86', 'UTC').year(), 1986, 'two-digit cutoff is unchanged')
   t.end()
 })
+
+test('year 9999 parses', t => {
+  t.equal(spacetime('9999-12-31', 'UTC').iso(), '9999-12-31T00:00:00.000Z')
+  t.equal(spacetime('12/31/9999', 'UTC').year(), 9999)
+  t.end()
+})
