@@ -1,6 +1,6 @@
 {
   "name": "spacetime",
-  "version": "7.20.0",
+  "version": "7.20.1",
   "description": "calculate time across timezones",
   "license": "Apache-2.0",
   "repository": "github:spencermountain/spacetime",
@@ -88,7 +88,7 @@
     "timekeeper": "2.3.1",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   },
   "unpkg": "builds/spacetime.min.js",
   "prettier": {
@@ -98,5 +98,5 @@
     "singleQuote": true,
     "printWidth": 100
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.31.0"
 }
