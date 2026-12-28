@@ -36,7 +36,12 @@ const metadata = async () => {
   // Match the min.js build without changing checked-in build artifacts.
   const { rollup } = await import('rollup')
   const { default: terser } = await import('@rollup/plugin-terser')
-  const bundle = await rollup({ input: fileURLToPath(new URL('../../src/index.ts', import.meta.url)) })
+  const { default: esbuild } = await import('rollup-plugin-esbuild')
+  // strip types only, like rollup.config.js
+  const bundle = await rollup({
+    input: fileURLToPath(new URL('../../src/index.ts', import.meta.url)),
+    plugins: [esbuild({ target: 'es2022', minify: false })],
+  })
   const { output } = await bundle.generate({
     format: 'umd', name: 'spacetime', plugins: [terser()],
     banner: `/* spencermountain/${pkg.name} ${pkg.version} ${pkg.license} */`,
