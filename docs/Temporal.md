@@ -101,8 +101,8 @@ names or fixed offsets such as `'+05:30'`; city-only names are unsupported.
 - `.week()` uses ISO week numbers, like the main library. Legacy setter,
   alias, and error behavior may differ. `progress` and `nearest` require an explicit supported unit.
 - Rounding matches the main library: `nearest` rounds an exact halfway point down
-  to the earlier boundary, and `season`, `decade`, and `century` work as boundary
-  units. The `.season()` getter and season-name inputs are not available.
+  to the earlier boundary, and `fortnight`, `season`, `decade`, `century`, and
+  `millennium` work as boundary units. The `.season()` getter and season-name inputs are not available.
 - `diff` counts months and years from the receiver, as native Temporal does, so
   month-end dates can differ by one from the main library, which always counts
   from the earlier date: Aug 31 09:36 back to Jun 30 14:24 is `-1` month here and

@@ -9,9 +9,9 @@ This project follows semVer, where:
 
 -->
 
-### 17.20.1 [Dec 2026]
+### 7.20.1 [Dec 2026]
 
-- **[fix]** - potential inf-loop via fractional inputs
+- **[fix]** - potential inf-loop via fractional inputs [GHSA-hcw4-648f-j8cm](https://github.com/spencermountain/spacetime/security/advisories/GHSA-hcw4-648f-j8cm)
 - **[fix]** - DST edge-cases:
   - **[fix]** - skipped-midnight days in `.every()`, `.hour()`, `.endOf('week')` #550 #555 #569
   - **[fix]** - `.add()` landing on a skipped hour, `.since()` over a repeated hour #571 #568
@@ -29,7 +29,7 @@ This project follows semVer, where:
 - **[fix]** - `.every('wednesday')` finds the weekday #562
 - **[fix]** - `.diff()` across timezones uses the receiver's timezone #572
 - **[fix]** - `utc/gmt±N` zones in Temporal #552
-- **[change]** - support internal years up to 9999 #561 #574
+- **[change]** - support internally-created years up to 9999 #561 #574
 
 ### 7.20.0 [Dec 2026]
 

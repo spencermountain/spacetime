@@ -78,7 +78,8 @@ When a date is exactly halfway between two boundaries, `nearest` rounds down to
 the earlier one: 2:30pm to the nearest hour is 2:00pm.
 
 `startOf`, `endOf`, `next`, `last`, `floor`, `ceil`, and `nearest` all accept
-`season`, `decade`, and `century`. Seasons begin on the first of March, June,
+`fortnight`, `season`, `decade`, and `century`; all but `nearest` also accept
+`millennium`. Seasons begin on the first of March, June,
 September, and December in both hemispheres.
 
 Whole calendar-day and week arithmetic preserve clock time across DST where that time
@@ -127,7 +128,7 @@ Combine amounts in one call to avoid accumulating rounding differences.
 ## Units depend on the method
 
 Common arithmetic units include `millisecond`, `second`, `minute`, `quarterHour`,
-`hour`, `day` (alias `date`), `week`, `month`, `quarter`, `season`, `year`,
+`hour`, `day` (alias `date`), `week`, `fortnight`, `month`, `quarter`, `season`, `year`,
 `decade`, `century`, and `millennium`. Arithmetic accepts plurals such as `days` and `months`.
 Do not assume every method implements every `TimeUnit` from the TypeScript union.
 
