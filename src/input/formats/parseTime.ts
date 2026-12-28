@@ -18,6 +18,17 @@ const parseMs = function (str: string = ''): number {
   return Number(str) || 0
 }
 
+// '2pm' to 14. This is done before setting the hour, as 2am may not exist on the day of a dst change
+const to24h = (hour: number, ampm: string | undefined): number => {
+  if (ampm === 'am') {
+    return hour % 12
+  }
+  if (ampm === 'pm') {
+    return (hour % 12) + 12
+  }
+  return hour
+}
+
 const parseTime = (s: Spacetime, str: string = ''): Spacetime => {
   str = str.trim().toLowerCase()
   if (!str) {
@@ -37,14 +48,10 @@ const parseTime = (s: Spacetime, str: string = ''): Spacetime => {
       s.epoch = null
       return s
     }
-    s = s.hour(h)
+    s = s.hour(to24h(h, suffix))
     s = s.minute(m)
     s = s.second(Number(sec || 0))
     s = s.millisecond(parseMs(ms))
-    //parse-out am/pm
-    if (ampm) {
-      s = s.ampm(suffix)
-    }
     return s
   }
 
@@ -57,8 +64,7 @@ const parseTime = (s: Spacetime, str: string = ''): Spacetime => {
       s.epoch = null
       return s
     }
-    s = s.hour(arr[1] || 0)
-    s = s.ampm(arr[2])
+    s = s.hour(to24h(h, arr[2]))
     s = s.startOf('hour')
     return s
   }
