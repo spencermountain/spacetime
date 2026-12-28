@@ -68,7 +68,7 @@ interface Walker {
 }
 const units: Record<UnitKey, Walker> = {
   year: {
-    valid: (n: number) => n > -4000 && n < 4000,
+    valid: (n: number) => n > -4000 && n <= 9999,
     walkTo: (s: Spacetime, n: number) => walk(s, n, 'getUTCFullYear', 'year', null)
   },
   month: {
