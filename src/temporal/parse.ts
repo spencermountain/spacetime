@@ -118,8 +118,9 @@ const parse = (s: Spacetime, input: Input, given = false): Spacetime => {
       return s
     }
     const str = normalize(input)
-    if (Object.prototype.hasOwnProperty.call(namedDates, str)) {
-      return namedDates[str](asMain(s)) as unknown as Spacetime
+    const name = str.toLowerCase()
+    if (Object.prototype.hasOwnProperty.call(namedDates, name)) {
+      return namedDates[name](asMain(s)) as unknown as Spacetime
     }
     // Collect wall-clock fields before resolving a gap or repeated hour once.
     s._pending = s._value.toPlainDateTime()

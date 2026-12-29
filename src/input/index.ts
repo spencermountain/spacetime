@@ -82,8 +82,9 @@ const parseInput = (s: Spacetime, input: SpacetimeInput, timezone?: string): Spa
   //little cleanup..
   input = normalize(input)
   //try some known-words, like 'now'
-  if (namedDates.hasOwnProperty(input) === true) {
-    s = namedDates[input](s)
+  const name = input.toLowerCase()
+  if (namedDates.hasOwnProperty(name) === true) {
+    s = namedDates[name](s)
     return s
   }
   //try each text-parse template, use the first good result

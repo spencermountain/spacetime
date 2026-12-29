@@ -105,3 +105,16 @@ test('named-dates', (t) => {
   t.equal(christmas.isBefore(newYears), true, 'christmas-is-before-new-years')
   t.end()
 })
+
+test('named-dates with capitals', (t) => {
+  const today = { year: 2026, month: 2, date: 5, hour: 9, minute: 30, second: 0, millisecond: 0 }
+  const names = ['now', 'today', 'tonight', 'tomorrow', 'yesterday', 'christmas', 'new years', 'new years eve']
+  names.forEach((name) => {
+    const want = spacetime(name, 'UTC', { today }).iso()
+    const title = name[0].toUpperCase() + name.slice(1)
+    t.equal(spacetime(title, 'UTC', { today }).iso(), want, title)
+    t.equal(spacetime(name.toUpperCase(), 'UTC', { today }).iso(), want, name.toUpperCase())
+  })
+  t.equal(spacetime('Tomorrow', 'UTC', { today }).iso(), '2026-03-06T00:00:00.000Z', 'the next day')
+  t.end()
+})
