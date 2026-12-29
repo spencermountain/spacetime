@@ -126,3 +126,15 @@ test('century suffix scanning', (t) => {
   t.equal(s.century('0'.repeat(50000) + '20').year(), 1900, 'long number without an era suffix')
   t.end()
 })
+
+test('bce years, like bc', (t) => {
+  for (const era of ['BCE', 'bce', 'B.C.E.', 'BC']) {
+    const s = spacetime(`500 ${era}`, 'UTC')
+    t.equal(s.year(), -500, `500 ${era}`)
+    t.equal(s.era(), 'BC', `500 ${era} era`)
+  }
+  t.equal(spacetime('500BCE', 'UTC').year(), -500, 'without a space')
+  t.equal(spacetime('1,200 BCE', 'UTC').year(), -1200, 'with a comma')
+  t.equal(spacetime('500 CE', 'UTC').year(), 500, 'ce is still ad')
+  t.end()
+})
