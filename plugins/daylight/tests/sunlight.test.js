@@ -41,3 +41,29 @@ test('using-point()-summer', function (t) {
   t.equal(equator.duration.human.hours, 12, 'medium-days in sierra-leone')
   t.end()
 })
+
+test('dawn and dusk use the given location', function (t) {
+  const s = spacetime('June 21 2018 12:00pm', 'America/New_York')
+  // navy.mil has 5:36am, 5:58am, 6:05pm and 6:28pm; suncalc runs about a minute later
+  const equator = s.daylight(0, 0)
+  t.equal(equator.dawn, '5:36am', 'dawn at 0,0')
+  t.equal(equator.sunrise, '5:59am', 'sunrise at 0,0')
+  t.equal(equator.sunset, '6:06pm', 'sunset at 0,0')
+  t.equal(equator.dusk, '6:29pm', 'dusk at 0,0')
+
+  // 5:45am at 0,0 - still night in New York
+  const early = s.time('1:45am').daylight(0, 0)
+  t.equal(early.current.status, 'dawn', 'status at 0,0')
+  t.end()
+})
+
+test('no dawn or dusk in a northern summer', function (t) {
+  // in Umeå, the sun sets at 11:07pm and rises at 2:14am, with twilight in between
+  const s = spacetime('June 21 2018 12:00pm', 'Europe/Stockholm')
+  const umea = s.daylight(63.83, 20.26)
+  t.equal(umea.dawn, '', 'no dawn in umea')
+  t.equal(umea.dusk, '', 'no dusk in umea')
+  t.equal(s.time('1:30am').daylight(63.83, 20.26).current.status, 'dawn', 'before sunrise in umea')
+  t.equal(s.time('11:50pm').daylight(63.83, 20.26).current.status, 'dusk', 'after sunset in umea')
+  t.end()
+})
