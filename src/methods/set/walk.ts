@@ -69,7 +69,12 @@ const walk = (s: Spacetime, n: number, fn: DateGetter, unit: keyof typeof span, 
       s.epoch += step
       const target = s.d
       ;(target as unknown as Record<string, (n: number) => number>)[fn.replace('get', 'set')](n)
+      const landed = s.epoch
       s.epoch += target.getTime() - before - step
+      // Chatham jumps from 2:45 to 3:45, so 3am begins right after the gap.
+      if (startUnit !== s.d[previous]()) {
+        s.epoch = landed
+      }
       break
     }
   }

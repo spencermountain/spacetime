@@ -15,6 +15,13 @@ const ceil = (s: Spacetime, unit: TimeUnit): Spacetime => {
   for (let i = 1; i <= 3 && upper.epoch <= s.epoch; i += 1) {
     upper = lower.add(i, unit).startOf(unit)
   }
+  // a short hour can hide between them, like 3:45am to 4am in the Chatham islands
+  if (upper.hour() - lower.hour() > 1) {
+    const between = upper.subtract(1, 'millisecond').startOf(unit)
+    if (between.epoch > s.epoch) {
+      return between
+    }
+  }
   return upper.epoch > s.epoch ? upper : lower.add(1, unit)
 }
 

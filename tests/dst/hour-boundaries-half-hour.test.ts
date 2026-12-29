@@ -56,3 +56,36 @@ test('hour boundaries when a half-hour is skipped', (t) => {
   t.equal(s.last('hour').iso(), '2027-10-03T02:30:00.000+11:00', 'the short hour is not skipped')
   t.end()
 })
+
+test('hour boundaries when the clock jumps at a quarter to the hour', (t) => {
+  const clock = spacetime(null, 'UTC')
+  const original = clock.timezones
+  clock.timezones = {
+    ...original,
+    'pacific/chatham': { offset: 12.75, hem: 's', dst: '04/04:03:45->09/26:02:45' }
+  }
+  t.teardown(() => {
+    clock.timezones = original
+  })
+  // dst starts 2027-09-26 at 2:45 (clocks jump to 3:45), so 3am lasts 15 minutes
+  const start = '2027-09-26T03:45:00.000+13:45'
+  const next = '2027-09-26T04:00:00.000+13:45'
+  for (const time of ['03:45:00', '03:45:20', '03:50:00', '03:50:40', '03:59:59']) {
+    const s = spacetime(`2027-09-26T${time}.000+13:45`).goto('Pacific/Chatham')
+    t.equal(s.startOf('hour').iso(), start, `${time} startOf`)
+    t.equal(s.endOf('hour').add(1, 'millisecond').iso(), next, `${time} endOf`)
+    t.equal(s.next('hour').iso(), next, `${time} next`)
+  }
+  let s = spacetime('2027-09-26T03:50:00.000+13:45').goto('Pacific/Chatham')
+  t.equal(s.ceil('hour').iso(), next, 'ceil')
+  t.equal(s.nearest('hour').iso(), start, 'nearest')
+  t.equal(s.progress('hour'), 0.33, '5 of 15 minutes have passed')
+  s = spacetime('2027-09-26T02:15:00.000+12:45').goto('Pacific/Chatham')
+  t.equal(s.endOf('hour').iso(), '2027-09-26T02:44:59.999+12:45', '2am ends at the jump')
+  t.equal(s.next('hour').iso(), start, 'the next hour begins at 3:45')
+  t.equal(s.ceil('hour').iso(), start, 'ceil from 2am')
+  t.equal(s.progress('hour'), 0.33, '15 of 45 minutes have passed')
+  s = spacetime('2027-09-26T04:10:00.000+13:45').goto('Pacific/Chatham')
+  t.equal(s.last('hour').iso(), start, 'the short hour is not skipped')
+  t.end()
+})
