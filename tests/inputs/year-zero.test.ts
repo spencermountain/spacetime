@@ -28,3 +28,12 @@ test('year 9999 parses', t => {
   t.equal(spacetime('12/31/9999', 'UTC').year(), 9999)
   t.end()
 })
+
+test('BC dates without a time are read back', (t) => {
+  const inputs = ['-0044-03-15', '-000044-03-15', '-0044/03/15']
+  inputs.forEach((str) => {
+    const s = spacetime(str, 'UTC')
+    t.equal(s.format('iso-short'), '-0044-03-15', str)
+  })
+  t.end()
+})
