@@ -15,7 +15,11 @@ import type { Spacetime, SpacetimeInput } from '../../types/index.ts'
 
 //create the human-readable diff between the two dates
 const since = (start: Spacetime, input: SpacetimeInput) => {
-  const end = beADate(input, start)
+  let end = beADate(input, start)
+  // count in the receiver's timezone, like diff()
+  if (end.tz !== start.tz) {
+    end = end.goto(start.tz)
+  }
   const diff = getDiff(start, end)
   const isNow = Object.values(diff).every((v) => !v)
   if (isNow === true) {

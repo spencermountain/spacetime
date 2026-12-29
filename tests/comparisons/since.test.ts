@@ -265,3 +265,19 @@ test('since calculation involves month addition and subtraction', (t) => {
   t.end()
 })
 
+test('since counts in the receiver timezone, in both directions', (t) => {
+  // feb 28 8pm -> mar 28 8pm in new york is one month, but mar 1st -> mar 29th in utc is not
+  const before = spacetime('2023-02-28T20:00:00', 'America/New_York')
+  const after = spacetime('2023-03-28T20:00:00', 'America/New_York')
+
+  t.equal(after.since(before.goto('UTC')).rounded, '1 month ago', 'a later receiver')
+  t.equal(before.since(after.goto('UTC')).rounded, 'in 1 month', 'an earlier receiver')
+  t.deepEqual(after.since(before.goto('UTC')), after.since(before), 'the same moment gives the same result')
+  t.deepEqual(after.since(before.goto('UTC').iso()), after.since(before), 'iso input')
+  t.equal(after.since(before.goto('UTC')).diff.months, 1, 'months')
+  t.equal(after.diff(before.goto('UTC'), 'month'), -1, 'diff() agrees')
+  const utc = before.goto('UTC')
+  after.since(utc)
+  t.equal(utc.tz, 'utc', 'the other date is not changed')
+  t.end()
+})
