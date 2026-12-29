@@ -55,11 +55,11 @@ const parsers: Parser[] = [
   },
   {
     // '200bc'
-    reg: /^[0-9,]+ ?b\.?c\.?$/i,
+    reg: /^[0-9,]+ ?b\.?c\.?(e\.?)?$/i,
     parse: (arr) => {
       let str = arr[0] || ''
       //make year-negative
-      str = str.replace(/^([0-9,]+) ?b\.?c\.?$/i, '-$1')
+      str = str.replace(/^([0-9,]+) ?b\.?c\.?(e\.?)?$/i, '-$1')
       const d = new Date()
       const parts = {
         year: parseInt(str.trim(), 10),
