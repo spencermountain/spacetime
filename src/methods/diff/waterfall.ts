@@ -14,12 +14,8 @@ const fastYear = (a: Spacetime, b: Spacetime): number => {
   return years
 }
 
-// use a waterfall-method for computing a diff of any 'pre-knowable' units
-// compute years, then compute months, etc..
-// ... then ms-math for any very-small units
-const diff = function (a: Spacetime, b: Spacetime): Record<string, number> {
-  // an hour is always the same # of milliseconds
-  // so these units can be 'pre-calculated'
+// Fixed units only need elapsed time. Calendar units build on each other below.
+const diff = function (a: Spacetime, b: Spacetime, unit?: string): Record<string, number> {
   const msDiff = b.epoch - a.epoch
   const obj: Record<string, number> = {
     milliseconds: msDiff,
@@ -27,6 +23,9 @@ const diff = function (a: Spacetime, b: Spacetime): Record<string, number> {
   }
   obj.minutes = Math.trunc(obj.seconds / 60)
   obj.hours = Math.trunc(obj.minutes / 60)
+  if (unit && Object.hasOwn(obj, unit)) {
+    return obj
+  }
 
   //do the year
   obj.years = fastYear(a, b)

@@ -37,12 +37,6 @@ function main(a: Spacetime, d: SpacetimeInput, unit?: TimeUnit) {
     b = tmp
     reversed = true
   }
-  //compute them all (i know!)
-  let obj = waterfall(a, b)
-  if (reversed) {
-    obj = reverseDiff(obj)
-  }
-  //return just the requested unit
   if (unit) {
     //make sure it's plural-form
     unit = normalize(unit)
@@ -52,14 +46,17 @@ function main(a: Spacetime, d: SpacetimeInput, unit?: TimeUnit) {
     if (unit === 'dates') {
       unit = 'days'
     }
-    // these units are whole multiples of another unit
-    if (Object.prototype.hasOwnProperty.call(scales, unit)) {
-      const [base, size] = scales[unit]
-      return Math.trunc(obj[base] / size) || 0 // (avoid a negative zero)
-    }
-    return obj[unit]
   }
-  return obj
+  // scaled units only need their base unit
+  const [base, size] = unit && Object.hasOwn(scales, unit) ? scales[unit] : [unit]
+  let obj = waterfall(a, b, base)
+  if (reversed) {
+    obj = reverseDiff(obj)
+  }
+  if (size) {
+    return Math.trunc(obj[base] / size) || 0 // (avoid a negative zero)
+  }
+  return unit ? obj[unit] : obj
 }
 
 export default main
