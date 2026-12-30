@@ -162,8 +162,9 @@ const query = {
     if (value !== undefined) {
       return this.year((Number(value) - 1) * 100)
     }
-    const num = Math.trunc(this.year() / 100)
-    return num < 0 ? num - 1 : num + 1
+    const year = this.year()
+    const num = Math.trunc(year / 100)
+    return year < 0 ? num - 1 : num + 1
   },
   millennium(value?: number | string) {
     return value === undefined ? Math.floor(this.year() / 1000) + 1 : this.year((Number(value) - 1) * 1000 || 1)

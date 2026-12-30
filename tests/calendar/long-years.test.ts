@@ -62,6 +62,21 @@ test('get-century', (t) => {
 
   t.end()
 })
+test('the first century bc', (t) => {
+  t.equal(spacetime('44 BC', 'UTC').century(), -1, '44 BC')
+  t.equal(spacetime('1 BC', 'UTC').century(), -1, '1 BC')
+  t.equal(spacetime('99 BC', 'UTC').century(), -1, '99 BC')
+  t.equal(spacetime('44 AD', 'UTC').century(), 1, '44 AD')
+  t.equal(spacetime('44 BC', 'UTC').json().century, -1, 'json')
+
+  const s = spacetime('Nov 2 2019', 'UTC')
+  for (const n of [-3, -2, -1, 1, 2]) {
+    t.equal(s.century(n).century(), n, `set ${n}`)
+  }
+  t.equal(s.century('1st BC').century(), -1, "set '1st BC'")
+  t.end()
+})
+
 test('set-century', (t) => {
   let s = spacetime('Nov 2 2019', 'America/New_York')
   s.century('2nd')

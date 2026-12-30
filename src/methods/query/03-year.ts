@@ -271,13 +271,15 @@ const methods = {
       if (year >= 0) {
         year = (year - 1) * 100
       } else {
-        year = (year + 1) * 100
+        // (year 0 is in the first century ad)
+        year = (year + 1) * 100 || -1
       }
       return this.year(year)
     }
     // century getter
-    const num = Math.trunc(this.year() / 100)
-    if (num < 0) {
+    const year = this.year()
+    const num = Math.trunc(year / 100)
+    if (year < 0) {
       return num - 1
     }
     return num + 1
