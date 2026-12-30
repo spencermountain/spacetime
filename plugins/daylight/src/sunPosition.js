@@ -6,13 +6,16 @@ function toDegree(radians) {
   return radians * (180 / pi)
 }
 
+// 0 is the equator, or the prime meridian
+const isMissing = (num) => !num && num !== 0
+
 const sunPosition = function (s, lat, lng) {
   if (lat === undefined || lng === undefined) {
     const guess = s.point()
     lat = guess.lat
     lng = guess.lng
   }
-  if (!lat || !lng) {
+  if (isMissing(lat) || isMissing(lng)) {
     return {}
   }
   s.in = s.in || spacetimeGeo.in //bolt-on the plugin
