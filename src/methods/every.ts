@@ -30,6 +30,10 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
   if (!start.isValid() || !end.isValid()) {
     return []
   }
+  // the results stay in our timezone, even when the range is backwards
+  if (end.tz !== start.tz) {
+    end = end.goto(start.tz)
+  }
   //swap them, if they're backwards
   if (start.isAfter(end)) {
     const tmp = start
