@@ -75,18 +75,19 @@ const plugin = {
 
     let progress = now.seconds / diff.seconds
     let status = 'day'
-    const dawn = this.dawn()
-    const dusk = this.dusk()
+    // near midsummer, the far north has no dawn or dusk - it's twilight all night
+    const dawn = this.dawn(lat, lng)
+    const dusk = this.dusk(lat, lng)
     if (progress < 0) {
       progress = 0
-      if (this.epoch > dawn.epoch) {
+      if (this.epoch > dawn.epoch || !dawn.isValid()) {
         status = 'dawn'
       } else {
         status = 'night'
       }
     } else if (progress > 1) {
       progress = 0
-      if (this.epoch < dusk.epoch) {
+      if (this.epoch < dusk.epoch || !dusk.isValid()) {
         status = 'dusk'
       } else {
         status = 'night'
@@ -94,10 +95,10 @@ const plugin = {
     }
 
     return {
-      dawn: dawn.time(),
+      dawn: dawn.format('time'),
       sunrise: sunrise.time(),
       sunset: sunset.time(),
-      dusk: dusk.time(),
+      dusk: dusk.format('time'),
       duration: {
         inHours: diff.hours,
         inMinutes: diff.minutes,
