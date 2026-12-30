@@ -88,6 +88,24 @@ test('every returns exact boundaries for short ranges', (t) => {
   t.end()
 })
 
+test('every counts in its own timezone, when the range is backwards', (t) => {
+  const start = spacetime('2027-01-05T00:00:00', 'America/New_York')
+  const end = spacetime('2027-01-08T00:00:00', 'America/New_York')
+  const days = ['2027-01-05T00:00:00.000-05:00', '2027-01-06T00:00:00.000-05:00', '2027-01-07T00:00:00.000-05:00']
+  const isos = (list: ReturnType<typeof start.every>) => list.map((d) => d.iso())
+  // the same moment, in other timezones
+  const others = [start, start.goto('Asia/Tokyo'), start.goto('UTC'), '2027-01-05T05:00:00Z']
+  others.forEach((other) => {
+    const label = typeof other === 'string' ? other : other.tz
+    const list = end.every('day', other)
+    t.deepEqual(isos(list), days, `days back to ${label}`)
+    t.ok(list.every((d) => d.tz === 'america/new_york'), `${label} keeps our timezone`)
+  })
+  t.deepEqual(isos(start.every('day', end.goto('Asia/Tokyo'))), days, 'forwards')
+  t.deepEqual(isos(end.every('wednesday', start.goto('Asia/Tokyo'))), ['2027-01-06T00:00:00.000-05:00'], 'weekday')
+  t.end()
+})
+
 test('every still returns results for a range shorter than one step', (t) => {
   const a = spacetime('2995-01-01T00:10', 'UTC')
   t.equal(a.every('quarterHour', a.add(10, 'minutes')).length, 1, 'quarterHour')
