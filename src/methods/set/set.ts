@@ -80,16 +80,13 @@ const hours = function (s: Spacetime, n: number | string, goFwd?: boolean): numb
     n = 0
   }
   const old = s.clone()
-  let diff = s.hour() - n
-  let shift = diff * ms.hour
+  const diff = s.hour() - n
+  const shift = diff * ms.hour
   s.epoch -= shift
   // oops, did we change the day?
   if (s.date() !== old.date()) {
+    // walkTo() gets there by itself, even if the hour we want was skipped
     s = old.clone()
-    // go one hour less far - walkTo() does the rest, even if the hour we want was skipped
-    diff -= Math.sign(diff)
-    shift = diff * ms.hour
-    s.epoch -= shift
   }
   walkTo(s, {
     hour: n

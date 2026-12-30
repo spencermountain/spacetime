@@ -1,4 +1,4 @@
-import { setUnit } from '../fns.ts'
+import { getUnit, setUnit } from '../fns.ts'
 import { parseMonth } from './formats/_parsers.ts'
 import type { Spacetime, DateParts } from '../types/index.ts'
 import findTz from '../timezone/find.ts'
@@ -10,6 +10,27 @@ const getDefaults = (): DateParts => ({
   date: 1
 })
 const units = ['year', 'month', 'date', 'hour', 'minute', 'second', 'millisecond'] as const
+// the minute goes before the hour, too - 2:30 can exist on a day without a 2:00, like in lord howe
+const clock = ['minute', 'hour', 'minute', 'second', 'millisecond'] as const
+
+// the date comes first, and then the clock
+const setFields = (s: Spacetime, fields: Record<string, number | string>): Spacetime => {
+  units.slice(0, 3).forEach((unit) => {
+    if (fields[unit] !== undefined) {
+      s = setUnit(s, unit, fields[unit])
+    }
+  })
+  if (!clock.some((unit) => fields[unit] !== undefined)) {
+    return s
+  }
+  // from midnight, so the time right now can't decide which repeated hour it is
+  const now = s
+  s = s.startOf('day')
+  clock.forEach((unit) => {
+    s = setUnit(s, unit, fields[unit] !== undefined ? fields[unit] : getUnit(now, unit))
+  })
+  return s
+}
 
 //support [2016, 03, 01] format
 const parseArray = (s: Spacetime, arr: Array<number | string>, today: DateParts): Spacetime => {
@@ -17,6 +38,7 @@ const parseArray = (s: Spacetime, arr: Array<number | string>, today: DateParts)
     return s
   }
   const defaults = getDefaults()
+  const fields: Record<string, number | string> = {}
   for (let i = 0; i < units.length; i++) {
     let num = arr[i]
     if (num == null) {
@@ -28,9 +50,9 @@ const parseArray = (s: Spacetime, arr: Array<number | string>, today: DateParts)
     if (num == null) {
       num = 0
     }
-    s = setUnit(s, units[i], num)
+    fields[units[i]] = num
   }
-  return s
+  return setFields(s, fields)
 }
 
 // the timezone named by an input object, which may be under 'tz' or 'timezone'
@@ -56,13 +78,7 @@ const parseObject = (s: Spacetime, obj: DateParts): Spacetime => {
   if (zone !== undefined) {
     s.tz = findTz(zone, s.timezones)
   }
-  for (let i = 0; i < units.length; i++) {
-    const unit = units[i]
-    if (obj[unit] !== undefined) {
-      s = setUnit(s, unit, obj[unit])
-    }
-  }
-  return s
+  return setFields(s, obj as Record<string, number | string>)
 }
 
 // options.today as numbers (month names become indexes), the way parsers expect it

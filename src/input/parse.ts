@@ -37,7 +37,8 @@ const apply = (s: Spacetime, parsed: ParsedDate, given: boolean): Spacetime => {
     s = s.season(parsed.season)
   }
   if (parsed.time !== undefined) {
-    s = parseTime(s, parsed.time)
+    // from midnight, so the time right now can't decide which repeated hour it is
+    s = parseTime(s.startOf('day'), parsed.time)
   }
   if (offset !== null) {
     if (s.isValid()) {

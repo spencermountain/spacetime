@@ -48,6 +48,8 @@ const parseTime = (s: Spacetime, str: string = ''): Spacetime => {
       s.epoch = null
       return s
     }
+    // (the minute goes first, too - 2:30 can exist on a day without a 2:00, like in lord howe)
+    s = s.minute(m)
     s = s.hour(to24h(h, suffix))
     s = s.minute(m)
     s = s.second(Number(sec || 0))
