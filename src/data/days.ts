@@ -22,7 +22,7 @@ export const aliases: Record<string, number> = {
   th: 4,
   fr: 5,
   sa: 6,
-  su: 7,
+  su: 0,
   tues: 2,
   weds: 3,
   wedn: 3,
