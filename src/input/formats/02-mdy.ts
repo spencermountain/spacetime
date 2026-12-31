@@ -29,7 +29,7 @@ const parsers: Parser[] = [
   },
   //alt short format - "feb-25-2015"
   {
-    reg: /^([a-z]+)[\-/. ]([0-9]{1,2})[\-/. ]?([0-9]{4}|'[0-9]{2})?( [0-9]{1,2}(:[0-9]{0,2})?(:[0-9]{0,3})? ?(am|pm)?)?$/i,
+    reg: /^([\p{L}\p{M}]+)[\-/. ]([0-9]{1,2})[\-/. ]?([0-9]{4}|'[0-9]{2})?( [0-9]{1,2}(:[0-9]{0,2})?(:[0-9]{0,3})? ?(am|pm)?)?$/iu,
     parse: (arr, s) => {
       const parts = {
         year: parseYear(arr[3], s._today),
@@ -46,7 +46,7 @@ const parsers: Parser[] = [
   //Long "Mar 25 2015"
   //February 22, 2017 15:30:00
   {
-    reg: /^([a-z]+) ([0-9]{1,2})( [0-9]{4})?( ([0-9:]+( ?am| ?pm)?))?$/i,
+    reg: /^([\p{L}\p{M}]+) ([0-9]{1,2})( [0-9]{4})?( ([0-9:]+( ?am| ?pm)?))?$/iu,
     parse: (arr, s) => {
       const parts = {
         year: parseYear(arr[3], s._today),
@@ -61,7 +61,7 @@ const parsers: Parser[] = [
   },
   // 'Sun Mar 14 15:09:48 2021'
   {
-    reg: /^([a-z]+) ([0-9]{1,2}) ([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2})( [0-9]{4})?$/i,
+    reg: /^([\p{L}\p{M}]+) ([0-9]{1,2}) ([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2})( [0-9]{4})?$/iu,
     parse: (arr, s) => {
       const [, month, date, time, year] = arr
       const parts = {
@@ -78,7 +78,7 @@ const parsers: Parser[] = [
   // Date.toString() - 'Mon Jun 17 2019 11:00:00 GMT-0700 (Pacific Daylight Time)'
   // (the weekday is already stripped by normalize)
   {
-    reg: /^([a-z]+) ([0-9]{1,2}) ([0-9]{4}) ([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2}) (?:gmt)?([+-][0-9]{4})/i,
+    reg: /^([\p{L}\p{M}]+) ([0-9]{1,2}) ([0-9]{4}) ([0-9]{1,2}:[0-9]{2}:?[0-9]{0,2}) (?:gmt)?([+-][0-9]{4})/iu,
     parse: (arr, s) => {
       const [, month, date, year, time, offset] = arr
       const parts = {

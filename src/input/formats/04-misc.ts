@@ -22,7 +22,7 @@ const parsers: Parser[] = [
 
   //February 2017 (implied date)
   {
-    reg: /^([a-z]+) ([0-9]{4})$/i,
+    reg: /^([\p{L}\p{M}]+) ([0-9]{4})$/iu,
     parse: (arr, s) => {
       const parts = {
         year: parseYear(arr[2], s._today),
