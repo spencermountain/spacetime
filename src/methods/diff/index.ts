@@ -54,7 +54,8 @@ function main(a: Spacetime, d: SpacetimeInput, unit?: TimeUnit) {
     obj = reverseDiff(obj)
   }
   if (size) {
-    return Math.trunc(obj[base] / size) || 0 // (avoid a negative zero)
+    const res = Math.trunc(obj[base] / size)
+    return res === 0 ? 0 : res // (avoid a negative zero)
   }
   return unit ? obj[unit] : obj
 }

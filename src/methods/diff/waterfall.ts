@@ -16,7 +16,8 @@ const fastYear = (a: Spacetime, b: Spacetime): number => {
 
 // Fixed units only need elapsed time. Calendar units build on each other below.
 const diff = function (a: Spacetime, b: Spacetime, unit?: string): Record<string, number> {
-  const msDiff = b.epoch - a.epoch
+  // an invalid date has a null epoch, which would be subtracted as 0
+  const msDiff = a.isValid() && b.isValid() ? b.epoch - a.epoch : NaN
   const obj: Record<string, number> = {
     milliseconds: msDiff,
     seconds: Math.trunc(msDiff / 1000)
