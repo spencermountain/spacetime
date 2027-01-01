@@ -18,8 +18,10 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
   //cleanup unit param
   const inputUnit = unit
   unit = normalize(unit)
-  const weekday = isDay(unit)
-  if (!weekday && !isBoundary(unit) && unit !== 'millisecond' && unit !== 'weekend') {
+  // a weekend begins on its saturday
+  const weekend = unit === 'weekend'
+  const weekday = weekend || isDay(unit)
+  if (!weekday && !isBoundary(unit) && unit !== 'millisecond') {
     if (start.silent === false) {
       console.warn(`Warn: unsupported every unit "${inputUnit}"`) // eslint-disable-line no-console
     }
@@ -50,7 +52,7 @@ const every = function (start: Spacetime, unit: TimeUnit, to: SpacetimeInput, st
   let d = start.clone()
   if (weekday) {
     // the first of these weekdays that begins on or after the start
-    d = ceil(d, 'date').day(unit, true).startOf('day')
+    d = ceil(d, 'date').day(weekend ? 6 : unit, true).startOf('day')
     unit = 'week'
   } else {
     const first = d.startOf(unit)

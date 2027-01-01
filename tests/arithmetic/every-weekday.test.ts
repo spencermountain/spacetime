@@ -30,6 +30,20 @@ test('every weekday returns the start of each day', t => {
   t.end()
 })
 
+test('every weekend begins on its saturday', t => {
+  // 2026-03-05 is a thursday
+  const start = spacetime('2026-03-05T14:30:00', 'UTC')
+  const end = spacetime('2026-03-26', 'UTC')
+  const list = (from: typeof start, step?: number) => from.every('weekend', end, step).map(d => d.iso())
+  const weekends = ['2026-03-07T00:00:00.000Z', '2026-03-14T00:00:00.000Z', '2026-03-21T00:00:00.000Z']
+  t.deepEqual(list(start), weekends, 'from a thursday')
+  t.deepEqual(list(spacetime('2026-03-07', 'UTC')), weekends, 'a weekend that begins at the start is included')
+  t.deepEqual(list(spacetime('2026-03-08', 'UTC')), weekends.slice(1), 'this weekend has already begun')
+  t.deepEqual(list(start, 2), [weekends[0], weekends[2]], 'every second weekend')
+  t.deepEqual(start.every('weekends', '2026-03-07'), [], 'no weekend in the range')
+  t.end()
+})
+
 test('every weekday returns to midnight after a day starts at 1am', t => {
   const zone = 'America/Santiago'
   const clock = spacetime(null, 'UTC')
