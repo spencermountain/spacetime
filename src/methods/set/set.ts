@@ -145,6 +145,7 @@ const time = function (s: Spacetime, str: string, goFwd?: boolean): number {
 
 const date = function (s: Spacetime, n: number | string, goFwd?: boolean): number {
   n = validate(n)
+  const asked = n
   //avoid setting february 31st (leap-aware, same as add())
   if (n > 28) {
     const max = getMonthLength(s.month(), s.year())
@@ -161,6 +162,10 @@ const date = function (s: Spacetime, n: number | string, goFwd?: boolean): numbe
     date: n
   })
   s = fwdBkwd(s, old, goFwd, 'month') // specify direction
+  // the month beside it can be longer - april 30th goes back to march 31st
+  if (goFwd !== undefined && n < asked) {
+    return date(s, asked)
+  }
   return s.epoch
 }
 
@@ -183,7 +188,8 @@ const month = function (s: Spacetime, n: number | string, goFwd?: boolean): numb
     n = 0
   }
 
-  let d = s.date()
+  const asked = s.date()
+  let d = asked
   //there's no 30th of february, etc. (leap-aware, same as add())
   const max = getMonthLength(n, s.year())
   if (d > max) {
@@ -196,6 +202,10 @@ const month = function (s: Spacetime, n: number | string, goFwd?: boolean): numb
     date: d
   })
   s = fwdBkwd(s, old, goFwd, 'year') // specify direction
+  // february can be longer in the year beside it
+  if (goFwd !== undefined && d < asked) {
+    return date(s, asked)
+  }
   return s.epoch
 }
 

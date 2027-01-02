@@ -18,7 +18,9 @@ const clockSetter = (key: string, field: string): ClockMethod =>
     const result = this._with({ [field]: fieldNumber(value, key) } as ClockFields)
     const parents: Record<string, Units> = { second: 'minute', minute: 'hour', hour: 'day', date: 'month' }
     const parent = parents[key]
-    return parent ? direction(result, this, forward, parent) : result
+    const moved = parent ? direction(result, this, forward, parent) : result
+    // the month beside it can be longer - april 30th goes back to march 31st
+    return key === 'date' ? moved._with({ day: fieldNumber(value, key) }) : moved
   } as ClockMethod
 
 const query = {
@@ -33,7 +35,8 @@ const query = {
       return clockField(this, 'month') - 1
     }
     const result = this._with({ month: fieldNumber(value, 'month') + 1 })
-    return direction(result, this, forward, 'year')
+    // february can be longer in the year beside it
+    return direction(result, this, forward, 'year')._with({ day: this.date() })
   } as ClockMethod,
   monthName(value?: number | string, forward?: boolean) { return value === undefined ? months()[this.month()] || '' : this.month(value, forward) },
   day: function (this: Spacetime, value?: number | string, forward?: boolean) {
