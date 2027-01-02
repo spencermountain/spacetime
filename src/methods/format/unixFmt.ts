@@ -234,6 +234,10 @@ const combineRepeated = function (arr: string[]): string[] {
 }
 
 const unixFmt = (s: Spacetime, str: string): string => {
+  // don't print anything if it's an invalid date
+  if (s.isValid() !== true) {
+    return ''
+  }
   let arr = str.split('')
   // support character escaping
   arr = escapeChars(arr)
