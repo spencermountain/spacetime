@@ -1,7 +1,7 @@
 import { parseYear } from './formats/_parsers.ts'
 
 // '14-Mar-21' or 'Mar 14, 21', maybe with a time after it
-const shortYear = /^([\s,]*(?:[0-9]{1,2}[-/., ]+[a-z]+|[a-z]+[-/., ]+[0-9]{1,2})[-/., ]+)([0-9]{2})(?=,? +[0-9]|\s*$)/i
+const shortYear = /^([\s,]*(?:[0-9]{1,2}[-/., ]+[\p{L}\p{M}]+|[\p{L}\p{M}]+[-/., ]+[0-9]{1,2})[-/., ]+)([0-9]{2})(?=,? +[0-9]|\s*$)/iu
 
 //little cleanup..
 const normalize = function (str: string): string {
@@ -20,7 +20,7 @@ const normalize = function (str: string): string {
   str = str.replace(/ at (?=[0-9]{1,2}(?::| ?[ap]\.?m))/i, ' ')
   str = str.replace(/([0-9] ?[ap])\.m\.?(?= |$)/i, '$1m')
   // 'Sept. 14'
-  str = str.replace(/\b([a-z]{3,})\. /i, '$1 ')
+  str = str.replace(/(?<![\p{L}\p{M}])([\p{L}\p{M}]{3,})\. /u, '$1 ')
   return str
 }
 

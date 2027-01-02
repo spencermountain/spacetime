@@ -7,7 +7,7 @@ import { validate, parseYear, parseMonth, type Parser } from './_parsers.ts'
 const parsers: Parser[] = [
   //common british format - "25-feb-2015"
   {
-    reg: /^([0-9]{1,2})[-/]([a-z]+)[\-/]?([0-9]{4})?$/i,
+    reg: /^([0-9]{1,2})[-/]([\p{L}\p{M}]+)[\-/]?([0-9]{4})?$/iu,
     parse: (m, s) => {
       const parts = {
         year: parseYear(m[3], s._today),
@@ -22,7 +22,7 @@ const parsers: Parser[] = [
   },
   // "25 Mar 2015"
   {
-    reg: /^([0-9]{1,2})( [a-z]+)( [0-9]{4}| '[0-9]{2})? ?([0-9]{1,2}(?::[0-9]{2}:?[0-9]{0,2} ?(?:am|pm|gmt)?| ?[ap]m))?$/i,
+    reg: /^([0-9]{1,2})( [\p{L}\p{M}]+)( [0-9]{4}| '[0-9]{2})? ?([0-9]{1,2}(?::[0-9]{2}:?[0-9]{0,2} ?(?:am|pm|gmt)?| ?[ap]m))?$/iu,
     parse: (m, s) => {
       const parts = {
         year: parseYear(m[3], s._today),
@@ -37,7 +37,7 @@ const parsers: Parser[] = [
   },
   // 01-jan-2020
   {
-    reg: /^([0-9]{1,2})[. \-/]([a-z]+)[. \-/]([0-9]{4})?( [0-9]{1,2}(:[0-9]{0,2})?(:[0-9]{0,3})? ?(am|pm)?)?$/i,
+    reg: /^([0-9]{1,2})[. \-/]([\p{L}\p{M}]+)[. \-/]([0-9]{4})?( [0-9]{1,2}(:[0-9]{0,2})?(:[0-9]{0,3})? ?(am|pm)?)?$/iu,
     parse: (m) => {
       const parts = {
         date: Number(m[1]),
